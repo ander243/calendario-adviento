@@ -1,6 +1,5 @@
 const contenedor = document.querySelector('.contenedor');
 
-// Reemplaza por tu número con código de país (ejemplo en México: "5214421234567")
 const TU_NUMERO = "5214421391786";
 
 const frases = [
@@ -48,20 +47,21 @@ const diasConCupon = {
 
 function puedeAbrirTarjeta(diaTarjeta) {
   const hoy = new Date();
-  const mesActual = hoy.getMonth(); // 11 = diciembre
+  const anioActual = hoy.getFullYear();
+  const mesActual = hoy.getMonth(); // 11 = diciembre, 0 = enero
   const diaActual = hoy.getDate();   // 1 a 31
 
-  // Si ya es diciembre, permite abrir días iguales o anteriores al día actual
-  if (mesActual === 11) {
-    return diaActual >= diaTarjeta;
-  }
-
-  // Si es un mes posterior a diciembre, también se pueden abrir
-  if (mesActual > 11) {
+  // Después de diciembre de 2026 (enero 2027 en adelante): todas disponibles
+  if (anioActual > 2026) {
     return true;
   }
 
-  // Antes de diciembre: bloqueadas
+  // En diciembre de 2026: desbloquea el día actual y los días anteriores
+  if (anioActual === 2026 && mesActual === 11) {
+    return diaActual >= diaTarjeta;
+  }
+
+  // Antes de diciembre de 2026: bloqueadas
   return false;
 }
 
