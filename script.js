@@ -38,11 +38,11 @@ const frases = [
 
 // Días (1 a 31) que muestran el botón para canjear el cupón por WhatsApp
 const diasConCupon = {
-  2: "¡Hola! Abrí el Día 2 del calendario y quiero canjear mi vale por un combo de Burger King con juguete de Snoopy 🍔",
-  6: "¡Hola! Abrí el Día 6 del calendario y quiero canjear mi vale por una salida por café o algo rico ☕",
-  9: "¡Hola! Abrí el Día 9 del calendario y quiero canjear mi vale para ir a comer sushi 🍣",
-  13: "¡Hola! Abrí el Día 13 del calendario y quiero canjear mi vale por una salida al cine 🎬",
-  28: "¡Hola! Abrí el Día 28 del calendario y quiero canjear mi vale para una salida a comer o hacer lo que quiera 🎟️"
+  2: "¡Hola! Abrí el Día 2 del calendario, vale por un combo de Burger King con juguete de Snoopy 🍔",
+  6: "¡Hola! Abrí el Día 6 del calendario, vale por una salida por café o algo rico ☕",
+  9: "¡Hola! Abrí el Día 9 del calendario, vale para ir a comer sushi 🍣",
+  13: "¡Hola! Abrí el Día 13 del calendario, vale por una salida al cine 🎬",
+  28: "¡Hola! Abrí el Día 28 del calendario, vale para una salida a comer o hacer lo que quieras 🎟️"
 };
 
 function puedeAbrirTarjeta(diaTarjeta) {
