@@ -108,7 +108,7 @@ document.addEventListener('keydown', (e) => {
 
 function puedeAbrirTarjeta(diaTarjeta) {
   const hoy = new Date();
-  const anioActual = 2027; // 2026, 2027, etc.
+  const anioActual = hoy.getFullYear(); // 2026, 2027, etc.
   const mesActual = hoy.getMonth(); // 11 = diciembre, 0 = enero
   const diaActual = hoy.getDate();   // 1 a 31
 
