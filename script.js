@@ -2,6 +2,12 @@ const contenedor = document.querySelector('.contenedor');
 
 const TU_NUMERO = "5214421391786";
 
+const GIFS_SNOOPY_RELLENO = [
+  { src: "snoopy-1.gif", alt: "Snoopy navideño 1" }, // Hueco después del Día 7
+  { src: "snoopy-2.gif", alt: "Snoopy navideño 2" }, // Hueco después del Día 23
+  { src: "snoopy-3.gif", alt: "Snoopy navideño 3" }  // Hueco final después del Día 31
+];
+
 // Configura aquí el contenido especial del Día 24
 const dia24Config = {
   gif: "santa-dia-24.gif",     // Cambia por el nombre exacto de tu GIF
@@ -179,6 +185,19 @@ function puedeAbrirTarjeta(diaTarjeta) {
   return false;
 }
 
+function crearTarjetaRellenoSnoopy(indiceGif) {
+  const gifData = GIFS_SNOOPY_RELLENO[indiceGif] || GIFS_SNOOPY_RELLENO[0];
+  const relleno = document.createElement('div');
+  relleno.classList.add('tarjeta', 'tarjeta-relleno-snoopy');
+  relleno.setAttribute('aria-hidden', 'true');
+  relleno.innerHTML = `
+    <div class="tarjeta-relleno-inner">
+      <img src="${gifData.src}" alt="${gifData.alt}" class="gif-relleno-snoopy">
+    </div>
+  `;
+  return relleno;
+}
+
 frases.forEach((frase, index) => {
   const diaTarjeta = index + 1;
   const tarjeta = document.createElement('div');
@@ -280,4 +299,14 @@ frases.forEach((frase, index) => {
   });
 
   contenedor.appendChild(tarjeta);
+
+  if (diaTarjeta === 7) {
+    contenedor.appendChild(crearTarjetaRellenoSnoopy(0));
+  }
+
+  if (diaTarjeta === 23) {
+    contenedor.appendChild(crearTarjetaRellenoSnoopy(1));
+  }
 });
+
+contenedor.appendChild(crearTarjetaRellenoSnoopy(2));
