@@ -16,6 +16,47 @@ body {
   padding: 1.5rem 1rem 3rem;
 }
 
+/* Capa de nieve de fondo */
+#nieve-fondo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1,
+.subtitulo,
+.contenedor {
+  position: relative;
+  z-index: 1;
+}
+
+.copo-nieve {
+  position: absolute;
+  top: -20px;
+  color: #FFFFFF;
+  pointer-events: none;
+  user-select: none;
+  animation-name: caerNieve;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes caerNieve {
+  0% {
+    transform: translateY(-20px) translateX(0);
+  }
+  50% {
+    transform: translateY(50vh) translateX(14px);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-10px);
+  }
+}
+
 h1 {
   color: white;
   margin-top: 1rem;
@@ -103,6 +144,121 @@ h1 {
   flex-direction: column;
   gap: 0.65rem;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tarjeta-reverso::-webkit-scrollbar {
+  display: none;
+}
+
+/* Efecto de luz especial para el Día 3 al abrirse */
+.tarjeta.tarjeta-dia-3.volteada .tarjeta-reverso {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #FFF2A0;
+  animation: pulsoLuzDia3 2.4s ease-in-out infinite;
+}
+
+.tarjeta.tarjeta-dia-3.volteada .tarjeta-reverso::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -120%;
+  width: 65%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: rotate(22deg);
+  pointer-events: none;
+  animation: destelloLuzDia3 3.2s ease-in-out infinite;
+}
+
+@keyframes pulsoLuzDia3 {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 242, 160, 0.55), 0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 242, 160, 0.95), 0 0 36px rgba(255, 215, 90, 0.5);
+  }
+}
+
+@keyframes destelloLuzDia3 {
+  0%, 60% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* Tamaño ampliado para las tarjetas 8 y 24 */
+.tarjeta.tarjeta-dia-8,
+.tarjeta.tarjeta-dia-24 {
+  grid-column: span 2;
+  aspect-ratio: 6 / 4;
+}
+
+/* Estilo plateado especial para la tarjeta del Día 8 */
+.tarjeta.tarjeta-dia-8 .tarjeta-frente {
+  background: linear-gradient(135deg, #F1F5F9 0%, #CBD5E1 50%, #94A3B8 100%);
+  color: #1E293B;
+  border: 2px dashed #FFFFFF;
+  box-shadow: 0 6px 16px rgba(148, 163, 184, 0.45);
+}
+
+/* Estilo dorado especial para la tarjeta del Día 24 */
+.tarjeta.tarjeta-dia-24 .tarjeta-frente {
+  background: linear-gradient(135deg, #F5D061 0%, #D4AF37 50%, #A67C00 100%);
+  color: #4A1212;
+  border: 2px dashed #FFF8D6;
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.45);
+}
+
+.tarjeta.tarjeta-dia-24 .tarjeta-reverso {
+  border: 2px solid #D4AF37;
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.35);
+}
+
+/* GIF de Santa cruzando de derecha a izquierda al abrir el Día 24 */
+.gif-dia-24 {
+  position: fixed;
+  top: 22%;
+  left: 0;
+  width: clamp(110px, 22vw, 200px);
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 900;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+  animation: cruzarPantallaSanta 3.4s linear forwards;
+}
+
+@keyframes cruzarPantallaSanta {
+  0% {
+    transform: translateX(calc(100vw + 220px)) translateY(0);
+  }
+  25% {
+    transform: translateX(75vw) translateY(-18px);
+  }
+  50% {
+    transform: translateX(50vw) translateY(10px);
+  }
+  75% {
+    transform: translateX(25vw) translateY(-14px);
+  }
+  100% {
+    transform: translateX(-220px) translateY(0);
+  }
+}
+
+.audio-dia-24 {
+  display: none;
 }
 
 .btn-cupon {
@@ -167,6 +323,8 @@ h1 {
   max-width: 520px;
   max-height: 88vh;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background-color: #FFF2A0;
   color: #5C1414;
   border: 3px solid #B93636;
@@ -175,6 +333,10 @@ h1 {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
   text-align: left;
   animation: aparecerCarta 0.25s ease;
+}
+
+.hoja-carta::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes aparecerCarta {
@@ -227,11 +389,17 @@ h1 {
   margin-bottom: 1rem;
 }
 
+.audio-carta {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+}
+
 .cuerpo-carta p {
   font-size: 1rem;
   line-height: 1.55;
   margin-bottom: 0.9rem;
-  font-weight: normal;
+  font-weight: bold;
 }
 
 .cuerpo-carta p:last-child {
@@ -249,6 +417,11 @@ h1 {
     aspect-ratio: 4 / 4.5;
   }
 
+  .tarjeta.tarjeta-dia-8,
+  .tarjeta.tarjeta-dia-24 {
+    aspect-ratio: 16 / 10;
+  }
+
   .tarjeta-reverso {
     font-size: 0.86rem;
     padding: 0.6rem;
@@ -261,6 +434,12 @@ h1 {
   }
 
   .tarjeta {
+    aspect-ratio: 16 / 9;
+  }
+
+  .tarjeta.tarjeta-dia-8,
+  .tarjeta.tarjeta-dia-24 {
+    grid-column: span 1;
     aspect-ratio: 16 / 9;
   }
 }

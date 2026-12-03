@@ -2,11 +2,49 @@ const contenedor = document.querySelector('.contenedor');
 
 const TU_NUMERO = "5214421391786";
 
+// Configura aquí el contenido especial del Día 24
+const dia24Config = {
+  gif: "santa-dia-24.gif",     // Cambia por el nombre exacto de tu GIF
+  alt: "Santa Claus en Nochebuena",
+  audio: "hohoho-dia-24.mp3"   // Cambia por el nombre exacto de tu audio
+};
+
+function crearNieveFondo(cantidad = 36) {
+  const capaNieve = document.createElement('div');
+  capaNieve.id = 'nieve-fondo';
+  capaNieve.setAttribute('aria-hidden', 'true');
+
+  for (let i = 0; i < cantidad; i++) {
+    const copo = document.createElement('span');
+    copo.classList.add('copo-nieve');
+    copo.textContent = '❄';
+
+    const tamano = (Math.random() * 0.75 + 0.65).toFixed(2);
+    const izquierda = (Math.random() * 100).toFixed(2);
+    const duracion = (Math.random() * 7 + 7).toFixed(2);
+    const retraso = -(Math.random() * 12).toFixed(2);
+    const opacidad = (Math.random() * 0.45 + 0.3).toFixed(2);
+
+    copo.style.left = `${izquierda}%`;
+    copo.style.fontSize = `${tamano}rem`;
+    copo.style.opacity = opacidad;
+    copo.style.animationDuration = `${duracion}s`;
+    copo.style.animationDelay = `${retraso}s`;
+
+    capaNieve.appendChild(copo);
+  }
+
+  document.body.prepend(capaNieve);
+}
+
+crearNieveFondo();
+
 // Configura aquí el contenido especial del Día 8
 const cartaDia8 = {
   titulo: "Para ti, Calabaza. 💌",
   imagen: "carta-dia-8.jpg", // Cambia por el nombre exacto de tu imagen en la misma carpeta
   alt: "Imagen especial para el día 8",
+  audio: "cancion-dia-8.mp3", // Cambia por el nombre exacto de tu archivo de audio en la misma carpeta
   parrafos: [
     "Sabes amiga hoy es un día muy especial, al menos para mí, porque hoy hace 1 año conocí a la personita que sin saberlo tomaría gran importancia en mi vida.",
     "Y es que como iba a saber que esa chica que se suponía sería una compañera más o si acaso solo una amiga del trabajo llegaría a ser alguien de quien no quiero alejarme jamás, alguien con quien adoro pasar el tiempo, alguien por quien me preocupo genuinamente y que me importa incluso más que mí mismo.",
@@ -40,7 +78,7 @@ const frases = [
   "🎶 Cada recuerdo contigo se vuelve una de mis historias favoritas.",
   "🌙 Pase lo que pase, siempre vas a contar conmigo.",
   "✨ Tienes una vibra increíble y una sonrisa que me hace feliz.",
-  "🎅 ¡Feliz Nochebuena! Te tengo un regalo, haber cuando te lo puedo dar.",
+  "🎅 ¡Feliz Nochebuena! Te tengo un obsequio, no puedo esperar para dartelo.",
   "🎄 ¡Feliz Navidad! Te mando el abrazo más fuerte del mundo.",
   "🌎 Que llegaras a mi vida cambio mi mundo, gracias por todo.",
   "💫 Lo mejor de tu historia apenas está comenzando.",
@@ -52,17 +90,18 @@ const frases = [
 
 // Días (1 a 31) que muestran el botón para canjear el cupón por WhatsApp
 const diasConCupon = {
-  2: "¡Hola! Abrí el Día 2 del calendario, vale por un combo de Burger King con juguete de Snoopy 🍔",
-  6: "¡Hola! Abrí el Día 6 del calendario, vale por una salida por café o algo rico ☕",
-  9: "¡Hola! Abrí el Día 9 del calendario, vale para ir a comer sushi 🍣",
-  13: "¡Hola! Abrí el Día 13 del calendario, vale por una salida al cine 🎬",
-  28: "¡Hola! Abrí el Día 28 del calendario, vale para una salida a comer o hacer lo que quiera 🎟️"
+  2: "¡Hola! Abrí el Día 2 del calendario y quiero canjear mi vale por un combo de Burger King con juguete de Snoopy 🍔",
+  6: "¡Hola! Abrí el Día 6 del calendario y quiero canjear mi vale por una salida por café o algo rico ☕",
+  9: "¡Hola! Abrí el Día 9 del calendario y quiero canjear mi vale para ir a comer sushi 🍣",
+  13: "¡Hola! Abrí el Día 13 del calendario y quiero canjear mi vale por una salida al cine 🎬",
+  28: "¡Hola! Abrí el Día 28 del calendario y quiero canjear mi vale para una salida a comer o hacer lo que quiera 🎟️"
 };
 
 const modalCarta = document.getElementById('modal-carta');
 const btnCerrarCarta = document.getElementById('cerrar-carta');
 const tituloCarta = document.getElementById('titulo-carta');
 const imagenCarta = document.getElementById('imagen-carta');
+const audioCarta8 = document.getElementById('audio-carta-8');
 const cuerpoCarta = document.getElementById('cuerpo-carta');
 
 function abrirCartaDia8() {
@@ -80,12 +119,26 @@ function abrirCartaDia8() {
 
   modalCarta.classList.add('abierta');
   modalCarta.setAttribute('aria-hidden', 'false');
+
+  if (audioCarta8 && cartaDia8.audio) {
+    if (audioCarta8.getAttribute('src') !== cartaDia8.audio) {
+      audioCarta8.src = cartaDia8.audio;
+    }
+    audioCarta8.volume = 0.2;
+    audioCarta8.currentTime = 0;
+    audioCarta8.play().catch(() => {});
+  }
 }
 
 function cerrarCartaDia8() {
   if (!modalCarta) return;
   modalCarta.classList.remove('abierta');
   modalCarta.setAttribute('aria-hidden', 'true');
+
+  if (audioCarta8) {
+    audioCarta8.pause();
+    audioCarta8.currentTime = 0;
+  }
 }
 
 if (btnCerrarCarta) {
@@ -108,7 +161,7 @@ document.addEventListener('keydown', (e) => {
 
 function puedeAbrirTarjeta(diaTarjeta) {
   const hoy = new Date();
-  const anioActual = hoy.getFullYear(); // 2026, 2027, etc.
+  const anioActual = hoy.getFullYear(); // Cambiado a 2027 para pruebas; cámbialo a hoy.getFullYear() al terminar
   const mesActual = hoy.getMonth(); // 11 = diciembre, 0 = enero
   const diaActual = hoy.getDate();   // 1 a 31
 
@@ -131,6 +184,18 @@ frases.forEach((frase, index) => {
   const tarjeta = document.createElement('div');
   tarjeta.classList.add('tarjeta');
 
+  if (diaTarjeta === 3) {
+    tarjeta.classList.add('tarjeta-dia-3');
+  }
+
+  if (diaTarjeta === 8) {
+    tarjeta.classList.add('tarjeta-dia-8');
+  }
+
+  if (diaTarjeta === 24) {
+    tarjeta.classList.add('tarjeta-dia-24');
+  }
+
   const disponible = puedeAbrirTarjeta(diaTarjeta);
   if (!disponible) {
     tarjeta.classList.add('bloqueada');
@@ -147,6 +212,13 @@ frases.forEach((frase, index) => {
     `;
   }
 
+  let extraDia24 = "";
+  if (diaTarjeta === 24) {
+    extraDia24 = `
+      <audio src="${dia24Config.audio}" preload="none" class="audio-dia-24"></audio>
+    `;
+  }
+
   tarjeta.innerHTML = `
     <div class="tarjeta-inner">
       <div class="tarjeta-frente">
@@ -155,6 +227,7 @@ frases.forEach((frase, index) => {
       </div>
       <div class="tarjeta-reverso">
         <p>${frase}</p>
+        ${extraDia24}
         ${botonCupon}
       </div>
     </div>
@@ -174,6 +247,36 @@ frases.forEach((frase, index) => {
     }
 
     tarjeta.classList.toggle('volteada');
+
+    if (diaTarjeta === 24) {
+      const audio24 = tarjeta.querySelector('.audio-dia-24');
+      const gifExistente = document.getElementById('gif-santa-pantalla');
+      if (gifExistente) {
+        gifExistente.remove();
+      }
+
+      if (tarjeta.classList.contains('volteada')) {
+        const gifSanta = document.createElement('img');
+        gifSanta.id = 'gif-santa-pantalla';
+        gifSanta.src = dia24Config.gif;
+        gifSanta.alt = dia24Config.alt;
+        gifSanta.className = 'gif-dia-24';
+        document.body.appendChild(gifSanta);
+
+        setTimeout(() => {
+          gifSanta.remove();
+        }, 3500);
+
+        if (audio24) {
+          audio24.volume = 0.5;
+          audio24.currentTime = 0;
+          audio24.play().catch(() => {});
+        }
+      } else if (audio24) {
+        audio24.pause();
+        audio24.currentTime = 0;
+      }
+    }
   });
 
   contenedor.appendChild(tarjeta);
