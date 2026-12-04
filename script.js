@@ -8,6 +8,12 @@ const GIFS_SNOOPY_RELLENO = [
   { src: "snoopy-3.gif", alt: "Snoopy navideño 3" }  // Hueco final después del Día 31
 ];
 
+const dia4Config = {
+  titulo: "Día 4 · Elección #1 💖",
+  badge: "✨ 1000 / 10 · Siempre tú",
+  notaExtra: "En cualquier momento, plan o circunstancia, tú siempre vas primero."
+};
+
 // Configura aquí el contenido especial del Día 24
 const dia24Config = {
   gif: "santa-dia-24.gif",     // Cambia por el nombre exacto de tu GIF
@@ -64,7 +70,7 @@ const frases = [
   "🎄 Calabaza gracias por existir y hacer mis días mucho más felices.",
   "🍔 Vale por un combo de burger king con juguete de Snoopy",
   "✨ Tienes una luz única que alegra cualquier lugar al que llegas.",
-  "💪 Eres mucho más fuerte y capaz de lo que a veces crees.",
+  "💖 Hoy y siempre te prefiero 1000 veces frente a cualquier otra persona; eres mi elección favorita.",
   "💖 Tenerte como mejor amiga es de las mejores suertes de mi vida.",
   "☕ Vale por una salida por café o algo rico cuando quieras.",
   "🌸 Admiro muchísimo tu forma de ser y el corazón tan grande que tienes.",
@@ -103,6 +109,190 @@ const diasConCupon = {
   28: "¡Hola! Abrí el Día 28 del calendario y quiero canjear mi vale para una salida a comer o hacer lo que quiera 🎟️"
 };
 
+// Coordenadas (x, y en %) dentro del área para formar "CALABAZA"
+const PATRON_LETRAS_CALABAZA = {
+  C: [
+    [0.9, 0.0], [0.55, 0.0], [0.2, 0.08], [0.0, 0.35],
+    [0.0, 0.65], [0.2, 0.92], [0.55, 1.0], [0.9, 1.0]
+  ],
+  A: [
+    [0.45, 0.0], [0.25, 0.32], [0.65, 0.32], [0.1, 0.66],
+    [0.45, 0.66], [0.8, 0.66], [0.0, 1.0], [0.9, 1.0]
+  ],
+  L: [
+    [0.1, 0.0], [0.1, 0.25], [0.1, 0.5], [0.1, 0.75],
+    [0.1, 1.0], [0.45, 1.0], [0.8, 1.0]
+  ],
+  B: [
+    [0.05, 0.0], [0.45, 0.0], [0.8, 0.14], [0.05, 0.48],
+    [0.48, 0.48], [0.85, 0.64], [0.05, 1.0], [0.45, 1.0], [0.8, 0.88]
+  ],
+  Z: [
+    [0.0, 0.0], [0.45, 0.0], [0.9, 0.0], [0.62, 0.34],
+    [0.32, 0.68], [0.0, 1.0], [0.45, 1.0], [0.9, 1.0]
+  ]
+};
+
+function lanzarCorazonesDia4() {
+  const capaPrevia = document.getElementById('corazones-dia-4');
+  if (capaPrevia) {
+    capaPrevia.remove();
+  }
+
+  const capa = document.createElement('div');
+  capa.id = 'corazones-dia-4';
+  capa.setAttribute('aria-hidden', 'true');
+
+  const corazones = ['💖', '❤️', '💗'];
+  const esMovil = window.innerWidth <= 600;
+  const tamanoBase = esMovil ? 0.56 : 1.1;
+
+  const palabra = "CALABAZA";
+  const anchoCartel = esMovil
+    ? window.innerWidth * 0.96
+    : Math.min(window.innerWidth * 0.92, 760);
+  const altoCartel = esMovil ? 78 : 120;
+  const leftCartel = (window.innerWidth - anchoCartel) / 2;
+  const topCartel = window.innerHeight * (esMovil ? 0.09 : 0.14);
+
+  const inicioX = esMovil ? 2 : 5;
+  const anchoTotal = esMovil ? 96 : 90;
+  const inicioY = 14;
+  const altoLetra = 68;
+  const pasoX = anchoTotal / palabra.length;
+  const anchoLetra = pasoX * (esMovil ? 0.62 : 0.72);
+
+  const puntosSeparados = [];
+  palabra.split("").forEach((letra, idxLetra) => {
+    const matriz = PATRON_LETRAS_CALABAZA[letra] || PATRON_LETRAS_CALABAZA.A;
+    const baseX = inicioX + idxLetra * pasoX;
+
+    matriz.forEach(([rx, ry]) => {
+      puntosSeparados.push({
+        x: baseX + rx * anchoLetra,
+        y: inicioY + ry * altoLetra
+      });
+    });
+  });
+
+  const anchoVW = window.innerWidth;
+  const altoVH = window.innerHeight;
+
+  puntosSeparados.forEach((punto, idx) => {
+    const destinoX = leftCartel + (punto.x / 100) * anchoCartel;
+    const destinoY = topCartel + (punto.y / 100) * altoCartel;
+
+    const direccion = idx % 8;
+    let origenX = destinoX;
+    let origenY = destinoY;
+
+    switch (direccion) {
+      case 0:
+        origenX = Math.random() * anchoVW;
+        origenY = -80;
+        break;
+      case 1:
+        origenX = anchoVW + 80;
+        origenY = Math.random() * altoVH;
+        break;
+      case 2:
+        origenX = Math.random() * anchoVW;
+        origenY = altoVH + 80;
+        break;
+      case 3:
+        origenX = -80;
+        origenY = Math.random() * altoVH;
+        break;
+      case 4:
+        origenX = -70;
+        origenY = -70;
+        break;
+      case 5:
+        origenX = anchoVW + 70;
+        origenY = -70;
+        break;
+      case 6:
+        origenX = -70;
+        origenY = altoVH + 70;
+        break;
+      case 7:
+        origenX = anchoVW + 70;
+        origenY = altoVH + 70;
+        break;
+    }
+
+    const deltaX = (origenX - destinoX).toFixed(1);
+    const deltaY = (origenY - destinoY).toFixed(1);
+    const retraso = (idx * 0.05).toFixed(2);
+
+    const corazon = document.createElement('span');
+    corazon.classList.add('corazon-dia-4');
+    corazon.textContent = corazones[idx % corazones.length];
+    corazon.style.left = `calc(${destinoX.toFixed(1)}px - ${tamanoBase / 2}rem)`;
+    corazon.style.top = `calc(${destinoY.toFixed(1)}px - ${tamanoBase / 2}rem)`;
+    corazon.style.fontSize = `${tamanoBase}rem`;
+    corazon.style.setProperty('--desde-x', `${deltaX}px`);
+    corazon.style.setProperty('--desde-y', `${deltaY}px`);
+    corazon.style.animationDuration = '6.2s';
+    corazon.style.animationDelay = `${retraso}s`;
+
+    capa.appendChild(corazon);
+  });
+
+  document.body.appendChild(capa);
+
+  const ultimoRetrasoMs = (puntosSeparados.length - 1) * 50;
+  const tiempoTotal = ultimoRetrasoMs + 6300;
+  setTimeout(() => {
+    capa.remove();
+  }, tiempoTotal);
+}
+
+// Modal del Día 4
+const modalDia4 = document.getElementById('modal-dia-4');
+const btnCerrarDia4 = document.getElementById('cerrar-dia-4');
+const badgeModalDia4 = document.getElementById('badge-modal-dia-4');
+const tituloModalDia4 = document.getElementById('titulo-dia-4');
+const fraseModalDia4 = document.getElementById('frase-modal-dia-4');
+const notaModalDia4 = document.getElementById('nota-modal-dia-4');
+
+function abrirModalDia4() {
+  if (!modalDia4) return;
+  badgeModalDia4.textContent = dia4Config.badge;
+  tituloModalDia4.textContent = dia4Config.titulo;
+  fraseModalDia4.textContent = frases[3];
+  notaModalDia4.textContent = dia4Config.notaExtra;
+
+  modalDia4.classList.add('abierta');
+  modalDia4.setAttribute('aria-hidden', 'false');
+
+  lanzarCorazonesDia4();
+}
+
+function cerrarModalDia4() {
+  if (!modalDia4) return;
+  modalDia4.classList.remove('abierta');
+  modalDia4.setAttribute('aria-hidden', 'true');
+
+  const capaCorazones = document.getElementById('corazones-dia-4');
+  if (capaCorazones) {
+    capaCorazones.remove();
+  }
+}
+
+if (btnCerrarDia4) {
+  btnCerrarDia4.addEventListener('click', cerrarModalDia4);
+}
+
+if (modalDia4) {
+  modalDia4.addEventListener('click', (e) => {
+    if (e.target === modalDia4) {
+      cerrarModalDia4();
+    }
+  });
+}
+
+// Modal del Día 8
 const modalCarta = document.getElementById('modal-carta');
 const btnCerrarCarta = document.getElementById('cerrar-carta');
 const tituloCarta = document.getElementById('titulo-carta');
@@ -160,8 +350,13 @@ if (modalCarta) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modalCarta && modalCarta.classList.contains('abierta')) {
-    cerrarCartaDia8();
+  if (e.key === 'Escape') {
+    if (modalDia4 && modalDia4.classList.contains('abierta')) {
+      cerrarModalDia4();
+    }
+    if (modalCarta && modalCarta.classList.contains('abierta')) {
+      cerrarCartaDia8();
+    }
   }
 });
 
@@ -260,6 +455,11 @@ frases.forEach((frase, index) => {
       return;
     }
 
+    if (diaTarjeta === 4) {
+      abrirModalDia4();
+      return;
+    }
+
     if (diaTarjeta === 8) {
       abrirCartaDia8();
       return;
@@ -309,4 +509,4 @@ frases.forEach((frase, index) => {
   }
 });
 
-contenedor.appendChild(crearTarjetaRellenoSnoopy(2));
+contenedor.appendChild(crearTarjetaRellenoSnoopy(2)); 

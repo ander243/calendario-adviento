@@ -196,6 +196,101 @@ h1 {
   }
 }
 
+/* Modal especial para el Día 4 */
+.hoja-carta-dia-4 {
+  background: linear-gradient(160deg, #FFF5F7 0%, #FFE3EC 100%);
+  color: #7A1C3A;
+  border: 3px solid #E05780;
+  text-align: center;
+}
+
+.cerrar-dia-4 {
+  background-color: #D9386A;
+  color: #FFF8E7;
+}
+
+.cerrar-dia-4:hover {
+  background-color: #A8224C;
+}
+
+.hoja-carta-dia-4 h2 {
+  color: #9E234B;
+  margin-top: 0.65rem;
+  margin-bottom: 1rem;
+  padding-right: 0;
+}
+
+.badge-dia-4 {
+  display: inline-block;
+  background: linear-gradient(135deg, #FF7597 0%, #D9386A 100%);
+  color: #FFF8E7;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(217, 56, 106, 0.35);
+}
+
+.frase-modal-dia-4 {
+  font-size: 1.12rem;
+  line-height: 1.5;
+  font-weight: bold;
+  color: #7A1C3A;
+  margin-bottom: 0.85rem;
+}
+
+.nota-extra-dia-4 {
+  font-size: 0.95rem;
+  font-weight: bold;
+  font-style: italic;
+  color: #9E234B;
+  line-height: 1.4;
+}
+
+/* Capa transparente para los corazones que forman "CALABAZA" */
+#corazones-dia-4 {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.corazon-dia-4 {
+  position: fixed;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  animation-name: llegarCorazonCalabaza;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes llegarCorazonCalabaza {
+  0% {
+    transform: translate(var(--desde-x, 0px), var(--desde-y, 0px)) scale(0.55) rotate(-18deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(0px, 0px) scale(1.02) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0px, -10px) scale(0.88) rotate(4deg);
+    opacity: 0;
+  }
+}
+
 /* Tamaño ampliado para las tarjetas 8 y 24 */
 .tarjeta.tarjeta-dia-8,
 .tarjeta.tarjeta-dia-24 {
