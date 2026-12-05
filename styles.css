@@ -196,6 +196,241 @@ h1 {
   }
 }
 
+/* Estilo Dan Da Dan + imagen asomada para el Día 5 al abrirse */
+.tarjeta.tarjeta-dia-5 {
+  position: relative;
+  overflow: visible;
+}
+
+.tarjeta.tarjeta-dia-5 .tarjeta-inner {
+  z-index: 2;
+  transition: transform 0.65s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.tarjeta.tarjeta-dia-5.volteada .tarjeta-inner {
+  transform: rotateY(180deg) rotate(-1.5deg);
+}
+
+.tarjeta.tarjeta-dia-5.volteada .tarjeta-reverso {
+  background:
+    repeating-linear-gradient(
+      -35deg,
+      rgba(168, 85, 247, 0.14) 0px,
+      rgba(168, 85, 247, 0.14) 4px,
+      transparent 4px,
+      transparent 14px
+    ),
+    linear-gradient(155deg, #1B102B 0%, #2D1347 58%, #4A1228 100%);
+  color: #FFF8C9;
+  border: 2px solid #FFE600;
+  box-shadow:
+    0 0 0 2px #A855F7,
+    0 0 18px rgba(168, 85, 247, 0.75),
+    0 0 28px rgba(255, 230, 0, 0.35);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  animation: auraDanDaDan 1.8s ease-in-out infinite alternate;
+}
+
+.tarjeta.tarjeta-dia-5.volteada .tarjeta-reverso::before {
+  content: "⚡";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.9rem;
+  color: #FFE600;
+  text-shadow: 0 0 8px #C084FC;
+  pointer-events: none;
+  animation: chispaDanDaDan 0.9s steps(2, end) infinite;
+}
+
+@keyframes auraDanDaDan {
+  0% {
+    box-shadow:
+      0 0 0 2px #A855F7,
+      0 0 14px rgba(168, 85, 247, 0.65),
+      0 0 22px rgba(255, 42, 109, 0.3);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px #FFE600,
+      0 0 22px rgba(192, 132, 252, 0.95),
+      0 0 34px rgba(255, 230, 0, 0.55);
+  }
+}
+
+@keyframes chispaDanDaDan {
+  0% {
+    transform: scale(0.9) rotate(-10deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.2) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.imagen-asomada-dia-5 {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(72px, 66%, 112px);
+  max-height: 82px;
+  object-fit: contain;
+  border-radius: 10px 10px 6px 6px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-50%, -15%) scale(0.85) rotate(0deg);
+  filter: drop-shadow(0 4px 10px rgba(168, 85, 247, 0.55));
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1) 0.18s,
+    opacity 0.3s ease 0.18s;
+}
+
+.tarjeta.tarjeta-dia-5.volteada .imagen-asomada-dia-5 {
+  opacity: 1;
+  transform: translate(-50%, -74%) scale(1.04) rotate(3deg);
+}
+
+.audio-dia-5 {
+  width: 100%;
+  height: 28px;
+  border-radius: 999px;
+}
+
+/* Modal minijuego Día 5: encontrar la bola dorada de Okarun */
+.hoja-juego-dia-5 {
+  background:
+    repeating-linear-gradient(
+      -35deg,
+      rgba(168, 85, 247, 0.12) 0px,
+      rgba(168, 85, 247, 0.12) 4px,
+      transparent 4px,
+      transparent 16px
+    ),
+    linear-gradient(160deg, #180E26 0%, #2B1245 55%, #421126 100%);
+  color: #FFF8C9;
+  border: 3px solid #FFE600;
+  box-shadow:
+    0 0 0 2px #A855F7,
+    0 14px 34px rgba(0, 0, 0, 0.65);
+  text-align: center;
+  max-width: 420px;
+}
+
+.cerrar-juego-dia-5 {
+  background-color: #A855F7;
+  color: #FFF8C9;
+}
+
+.cerrar-juego-dia-5:hover {
+  background-color: #7E22CE;
+}
+
+.badge-dia-5 {
+  display: inline-block;
+  background: linear-gradient(135deg, #FFE600 0%, #F59E0B 100%);
+  color: #1B102B;
+  font-size: 0.78rem;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(255, 230, 0, 0.4);
+}
+
+.hoja-juego-dia-5 h2 {
+  color: #FFE600;
+  margin-top: 0.65rem;
+  margin-bottom: 0.5rem;
+  padding-right: 0;
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.75);
+}
+
+.estado-juego-dia-5 {
+  font-size: 0.96rem;
+  font-weight: bold;
+  color: #E9D5FF;
+  margin-bottom: 1.15rem;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tablero-juego-dia-5 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.esfera-dia-5 {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 2px solid #C084FC;
+  background: radial-gradient(circle at 32% 28%, #581C87 0%, #24103B 72%, #130821 100%);
+  color: #FFE600;
+  font-size: 1.45rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .esfera-dia-5:not(:disabled):hover {
+    transform: scale(1.07) rotate(6deg);
+    border-color: #FFE600;
+    box-shadow: 0 0 16px rgba(255, 230, 0, 0.55);
+  }
+}
+
+.esfera-dia-5.desactivada,
+.esfera-dia-5:disabled {
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(216, 180, 254, 0.28);
+  color: #C084FC;
+  font-size: 1.15rem;
+  box-shadow: none;
+  opacity: 0.65;
+  transform: scale(0.96);
+}
+
+.esfera-dia-5.bola-okarun {
+  background: radial-gradient(circle at 35% 30%, #3B0764 0%, #1B102B 75%);
+  border-color: #FFE600;
+  padding: 0;
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 3px #FFE600,
+    0 0 22px rgba(255, 230, 0, 0.9),
+    0 0 36px rgba(192, 132, 252, 0.8);
+}
+
+.svg-bola-okarun {
+  width: 82%;
+  height: 82%;
+  display: block;
+  animation: pulsoBolaDorada 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulsoBolaDorada {
+  0% {
+    transform: scale(0.95) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1.06) rotate(4deg);
+  }
+}
+
 /* Modal especial para el Día 4 */
 .hoja-carta-dia-4 {
   background: linear-gradient(160deg, #FFF5F7 0%, #FFE3EC 100%);

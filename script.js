@@ -14,6 +14,14 @@ const dia4Config = {
   notaExtra: "En cualquier momento, plan o circunstancia, tú siempre vas primero."
 };
 
+// Configura aquí la imagen y el audio de la tarjeta del Día 5
+const dia5Config = {
+  imagen: "Turbo_Granny_29_Infobox_29.png",
+  alt: "Turbo Granny asomándose en el Día 5",
+  audio: "audio-dia-5.mp3", // Cambia por el nombre exacto de tu archivo de audio en la misma carpeta
+  volumen: 1.0
+};
+
 // Configura aquí el contenido especial del Día 24
 const dia24Config = {
   gif: "santa-dia-24.gif",     // Cambia por el nombre exacto de tu GIF
@@ -292,6 +300,189 @@ if (modalDia4) {
   });
 }
 
+// Helpers para el audio del Día 5
+function reproducirAudioDia5(tarjetaElemento) {
+  if (!tarjetaElemento || !dia5Config.audio) return;
+  const audio5 = tarjetaElemento.querySelector('.audio-dia-5');
+  if (!audio5) return;
+  audio5.loop = false;
+  audio5.volume = 1.0;
+  audio5.currentTime = 0;
+  audio5.play().catch(() => {});
+}
+
+function detenerAudioDia5(tarjetaElemento) {
+  if (!tarjetaElemento) return;
+  const audio5 = tarjetaElemento.querySelector('.audio-dia-5');
+  if (!audio5) return;
+  audio5.pause();
+  audio5.currentTime = 0;
+}
+
+// Minijuego del Día 5: 3 rondas encontrando la bola dorada de Okarun
+const modalJuegoDia5 = document.getElementById('modal-juego-dia-5');
+const btnCerrarJuegoDia5 = document.getElementById('cerrar-juego-dia-5');
+const badgeJuegoDia5 = document.getElementById('badge-juego-dia-5');
+const tableroJuegoDia5 = document.getElementById('tablero-juego-dia-5');
+const estadoJuegoDia5 = document.getElementById('estado-juego-dia-5');
+
+const TOTAL_RONDAS_DIA_5 = 3;
+
+let tarjetaDia5Pendiente = null;
+let juegoDia5Resuelto = false;
+let rondaActualDia5 = 1;
+let indiceBolaOkarun = 0;
+let timerSiguienteAccionDia5 = null;
+
+const pistasVaciasDia5 = [
+  "¡Fallaste! Turbo Granny movió la bola a otra esfera.",
+  "¡Por ahí no estaba! La bola cambió de lugar.",
+  "¡Casi! La bola dorada saltó a otro lado."
+];
+
+function crearSvgBolaDoradaOkarun() {
+  return `
+    <svg class="svg-bola-okarun" viewBox="0 0 80 80" width="54" height="54" aria-hidden="true">
+      <defs>
+        <radialGradient id="gradBolaDorada" cx="34%" cy="28%" r="68%">
+          <stop offset="0%" stop-color="#FFFDF0" />
+          <stop offset="28%" stop-color="#FFE600" />
+          <stop offset="68%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#B45309" />
+        </radialGradient>
+        <radialGradient id="auraDoradaOkarun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFE600" stop-opacity="0.75" />
+          <stop offset="65%" stop-color="#C084FC" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#C084FC" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="40" cy="40" r="37" fill="url(#auraDoradaOkarun)" />
+      <path d="M12 24 C20 12, 34 8, 44 10" fill="none" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M68 54 C60 67, 46 71, 35 69" fill="none" stroke="#FFE600" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="40" cy="40" r="21" fill="url(#gradBolaDorada)" stroke="#FEF08A" stroke-width="2" />
+      <ellipse cx="32" cy="29" rx="7" ry="4.5" transform="rotate(-28 32 29)" fill="#FFFFFF" opacity="0.85" />
+      <circle cx="51" cy="50" r="3" fill="#FEF08A" opacity="0.7" />
+    </svg>
+  `;
+}
+
+function moverBolaOkarunAEsferaDistinta() {
+  let nuevaPosicion = Math.floor(Math.random() * 9);
+  if (nuevaPosicion === indiceBolaOkarun) {
+    nuevaPosicion = (indiceBolaOkarun + 1 + Math.floor(Math.random() * 8)) % 9;
+  }
+  indiceBolaOkarun = nuevaPosicion;
+}
+
+function actualizarIndicadorRondaDia5() {
+  if (badgeJuegoDia5) {
+    badgeJuegoDia5.textContent = `⚡ TURBO DESAFÍO · RONDA ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5}`;
+  }
+}
+
+function renderizarTableroDia5(ronda = 1, mensajeInicial = null) {
+  if (!tableroJuegoDia5) return;
+  rondaActualDia5 = ronda;
+  actualizarIndicadorRondaDia5();
+  tableroJuegoDia5.innerHTML = "";
+  juegoDia5Resuelto = false;
+  indiceBolaOkarun = Math.floor(Math.random() * 9);
+  estadoJuegoDia5.textContent = mensajeInicial || `Ronda ${rondaActualDia5} de ${TOTAL_RONDAS_DIA_5}: toca una esfera para buscar la bola dorada.`;
+
+  const botonesEsfera = [];
+
+  for (let i = 0; i < 9; i++) {
+    const botonEsfera = document.createElement('button');
+    botonEsfera.type = 'button';
+    botonEsfera.className = 'esfera-dia-5';
+    botonEsfera.setAttribute('aria-label', `Esfera ${i + 1}`);
+    botonEsfera.textContent = '⚡';
+    botonesEsfera.push(botonEsfera);
+
+    botonEsfera.addEventListener('click', () => {
+      if (juegoDia5Resuelto || botonEsfera.disabled) return;
+
+      if (i === indiceBolaOkarun) {
+        juegoDia5Resuelto = true;
+        botonesEsfera.forEach((btn) => {
+          btn.disabled = true;
+          btn.classList.remove('desactivada');
+        });
+        botonEsfera.classList.add('bola-okarun');
+        botonEsfera.innerHTML = crearSvgBolaDoradaOkarun();
+
+        if (rondaActualDia5 < TOTAL_RONDAS_DIA_5) {
+          estadoJuegoDia5.textContent = `¡Ronda ${rondaActualDia5} superada! Preparando ronda ${rondaActualDia5 + 1}...`;
+          timerSiguienteAccionDia5 = setTimeout(() => {
+            renderizarTableroDia5(
+              rondaActualDia5 + 1,
+              `¡Ronda ${rondaActualDia5 + 1} de ${TOTAL_RONDAS_DIA_5}! Busca la bola dorada de nuevo.`
+            );
+          }, 800);
+        } else {
+          estadoJuegoDia5.textContent = "¡Completaste las 3 rondas! Abriendo el Día 5...";
+          timerSiguienteAccionDia5 = setTimeout(() => {
+            const tarjetaObjetivo = tarjetaDia5Pendiente;
+            cerrarJuegoDia5(false);
+            if (tarjetaObjetivo && !tarjetaObjetivo.classList.contains('volteada')) {
+              tarjetaObjetivo.classList.add('volteada');
+              reproducirAudioDia5(tarjetaObjetivo);
+            }
+          }, 900);
+        }
+      } else {
+        botonesEsfera.forEach((btn, idx) => {
+          const esUltimaFallada = idx === i;
+          btn.disabled = esUltimaFallada;
+          btn.classList.toggle('desactivada', esUltimaFallada);
+          btn.textContent = esUltimaFallada ? '👻' : '⚡';
+        });
+        moverBolaOkarunAEsferaDistinta();
+        estadoJuegoDia5.textContent = `Ronda ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5} · ${pistasVaciasDia5[i % pistasVaciasDia5.length]}`;
+      }
+    });
+
+    tableroJuegoDia5.appendChild(botonEsfera);
+  }
+}
+
+function abrirJuegoDia5(tarjetaElemento) {
+  if (!modalJuegoDia5) return;
+  if (timerSiguienteAccionDia5) {
+    clearTimeout(timerSiguienteAccionDia5);
+    timerSiguienteAccionDia5 = null;
+  }
+  tarjetaDia5Pendiente = tarjetaElemento;
+  renderizarTableroDia5(1);
+  modalJuegoDia5.classList.add('abierta');
+  modalJuegoDia5.setAttribute('aria-hidden', 'false');
+}
+
+function cerrarJuegoDia5(limpiarPendiente = true) {
+  if (!modalJuegoDia5) return;
+  if (timerSiguienteAccionDia5) {
+    clearTimeout(timerSiguienteAccionDia5);
+    timerSiguienteAccionDia5 = null;
+  }
+  modalJuegoDia5.classList.remove('abierta');
+  modalJuegoDia5.setAttribute('aria-hidden', 'true');
+  if (limpiarPendiente) {
+    tarjetaDia5Pendiente = null;
+  }
+}
+
+if (btnCerrarJuegoDia5) {
+  btnCerrarJuegoDia5.addEventListener('click', () => cerrarJuegoDia5(true));
+}
+
+if (modalJuegoDia5) {
+  modalJuegoDia5.addEventListener('click', (e) => {
+    if (e.target === modalJuegoDia5) {
+      cerrarJuegoDia5(true);
+    }
+  });
+}
+
 // Modal del Día 8
 const modalCarta = document.getElementById('modal-carta');
 const btnCerrarCarta = document.getElementById('cerrar-carta');
@@ -354,6 +545,9 @@ document.addEventListener('keydown', (e) => {
     if (modalDia4 && modalDia4.classList.contains('abierta')) {
       cerrarModalDia4();
     }
+    if (modalJuegoDia5 && modalJuegoDia5.classList.contains('abierta')) {
+      cerrarJuegoDia5(true);
+    }
     if (modalCarta && modalCarta.classList.contains('abierta')) {
       cerrarCartaDia8();
     }
@@ -402,6 +596,10 @@ frases.forEach((frase, index) => {
     tarjeta.classList.add('tarjeta-dia-3');
   }
 
+  if (diaTarjeta === 5) {
+    tarjeta.classList.add('tarjeta-dia-5');
+  }
+
   if (diaTarjeta === 8) {
     tarjeta.classList.add('tarjeta-dia-8');
   }
@@ -426,6 +624,13 @@ frases.forEach((frase, index) => {
     `;
   }
 
+  let extraDia5 = "";
+  if (diaTarjeta === 5 && dia5Config.audio) {
+    extraDia5 = `
+      <audio src="${dia5Config.audio}" preload="none" controls class="audio-dia-5" onclick="event.stopPropagation()"></audio>
+    `;
+  }
+
   let extraDia24 = "";
   if (diaTarjeta === 24) {
     extraDia24 = `
@@ -433,7 +638,12 @@ frases.forEach((frase, index) => {
     `;
   }
 
+  const imagenAsomadaDia5 = diaTarjeta === 5
+    ? `<img src="${dia5Config.imagen}" alt="${dia5Config.alt}" class="imagen-asomada-dia-5" aria-hidden="true">`
+    : "";
+
   tarjeta.innerHTML = `
+    ${imagenAsomadaDia5}
     <div class="tarjeta-inner">
       <div class="tarjeta-frente">
         <span>${diaTarjeta}</span>
@@ -441,6 +651,7 @@ frases.forEach((frase, index) => {
       </div>
       <div class="tarjeta-reverso">
         <p>${frase}</p>
+        ${extraDia5}
         ${extraDia24}
         ${botonCupon}
       </div>
@@ -457,6 +668,16 @@ frases.forEach((frase, index) => {
 
     if (diaTarjeta === 4) {
       abrirModalDia4();
+      return;
+    }
+
+    if (diaTarjeta === 5) {
+      if (!tarjeta.classList.contains('volteada')) {
+        abrirJuegoDia5(tarjeta);
+        return;
+      }
+      tarjeta.classList.remove('volteada');
+      detenerAudioDia5(tarjeta);
       return;
     }
 
@@ -509,4 +730,4 @@ frases.forEach((frase, index) => {
   }
 });
 
-contenedor.appendChild(crearTarjetaRellenoSnoopy(2)); 
+contenedor.appendChild(crearTarjetaRellenoSnoopy(2));
