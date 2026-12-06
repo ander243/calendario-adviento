@@ -328,7 +328,7 @@ function cerrarJuegoDia5(limpiar = true) {
 document.getElementById('cerrar-juego-dia-5')?.addEventListener('click', () => cerrarJuegoDia5(true));
 modalJuegoDia5?.addEventListener('click', (e) => { if (e.target === modalJuegoDia5) cerrarJuegoDia5(true); });
 
-// Día 6: minijuego de detener el moño en movimiento horizontal (3 rondas, dificultad alta)
+// Día 6: minijuego de detener el moño en movimiento horizontal (1 ronda, dificultad extrema)
 const modalJuegoDia6 = document.getElementById('modal-juego-dia-6');
 const estadoJuegoDia6 = document.getElementById('estado-juego-dia-6');
 const escenaJuegoDia6 = document.getElementById('escena-juego-dia-6');
@@ -342,18 +342,11 @@ let animFrameDia6 = null;
 let ultimoTiempoDia6 = 0;
 let posHorizontalMonoDia6 = 16;
 let direccionMonoDia6 = 1;
-let rondaActualDia6 = 1;
-const TOTAL_RONDAS_DIA_6 = 3;
-const VELOCIDAD_BASE_MONO_DIA_6 = 104;
-const INCREMENTO_VELOCIDAD_DIA_6 = 28;
+const VELOCIDAD_MONO_DIA_6 = 165;
 const OBJETIVO_MONO_DIA_6 = 72.5;
-const TOLERANCIA_MONO_DIA_6 = 3.2;
+const TOLERANCIA_MONO_DIA_6 = 2.0;
 let timerDia6 = null;
 let timerReintentoDia6 = null;
-
-function obtenerVelocidadMonoDia6() {
-  return VELOCIDAD_BASE_MONO_DIA_6 + (rondaActualDia6 - 1) * INCREMENTO_VELOCIDAD_DIA_6;
-}
 
 function renderizarMonoHorizontalDia6() {
   if (!monoMovilDia6) return;
@@ -377,7 +370,7 @@ function pasoMovimientoMonoDia6(timestamp) {
   const deltaSeg = Math.min((timestamp - ultimoTiempoDia6) / 1000, 0.05);
   ultimoTiempoDia6 = timestamp;
 
-  posHorizontalMonoDia6 += direccionMonoDia6 * obtenerVelocidadMonoDia6() * deltaSeg;
+  posHorizontalMonoDia6 += direccionMonoDia6 * VELOCIDAD_MONO_DIA_6 * deltaSeg;
   if (posHorizontalMonoDia6 >= 84) {
     posHorizontalMonoDia6 = 84;
     direccionMonoDia6 = -1;
@@ -406,26 +399,11 @@ function intentarDetenerMonoDia6() {
   const distancia = Math.abs(posHorizontalMonoDia6 - OBJETIVO_MONO_DIA_6);
 
   if (distancia <= TOLERANCIA_MONO_DIA_6) {
-    if (rondaActualDia6 < TOTAL_RONDAS_DIA_6) {
-      rondaActualDia6 += 1;
-      estadoJuegoDia6.textContent = `🎀 ¡Ronda ${rondaActualDia6 - 1} lista! Ronda ${rondaActualDia6} de ${TOTAL_RONDAS_DIA_6}: sube la velocidad...`;
-      clearTimeout(timerReintentoDia6);
-      timerReintentoDia6 = setTimeout(() => {
-        if (!juegoDia6Resuelto && modalJuegoDia6?.classList.contains('abierta')) {
-          posHorizontalMonoDia6 = Math.random() < 0.5 ? 16 : 84;
-          direccionMonoDia6 = posHorizontalMonoDia6 < 50 ? 1 : -1;
-          renderizarMonoHorizontalDia6();
-          iniciarMovimientoMonoDia6();
-        }
-      }, 750);
-      return;
-    }
-
     juegoDia6Resuelto = true;
     posHorizontalMonoDia6 = OBJETIVO_MONO_DIA_6;
     renderizarMonoHorizontalDia6();
     monoMovilDia6?.classList.add('encajado');
-    estadoJuegoDia6.textContent = "🎀 ¡Épico! Completaste las 3 rondas. Abriendo el Día 6...";
+    estadoJuegoDia6.textContent = "🎀 ¡Precisión total! El moño quedó exacto. Abriendo el Día 6...";
 
     timerDia6 = setTimeout(() => {
       const objetivo = tarjetaDia6Pendiente;
@@ -443,7 +421,7 @@ function intentarDetenerMonoDia6() {
     clearTimeout(timerReintentoDia6);
     timerReintentoDia6 = setTimeout(() => {
       if (!juegoDia6Resuelto && modalJuegoDia6?.classList.contains('abierta')) {
-        estadoJuegoDia6.textContent = `Ronda ${rondaActualDia6}/${TOTAL_RONDAS_DIA_6} · Haz clic o toca cuando pase por su oreja izquierda.`;
+        estadoJuegoDia6.textContent = "Haz clic o toca cuando el moño pase por su oreja izquierda.";
         iniciarMovimientoMonoDia6();
       }
     }, 750);
@@ -455,13 +433,12 @@ function abrirJuegoDia6(tarjeta) {
   clearTimeout(timerReintentoDia6);
   tarjetaDia6Pendiente = tarjeta;
   juegoDia6Resuelto = false;
-  rondaActualDia6 = 1;
   posHorizontalMonoDia6 = Math.random() < 0.5 ? 16 : 84;
   direccionMonoDia6 = posHorizontalMonoDia6 < 50 ? 1 : -1;
 
   monoMovilDia6?.classList.remove('encajado');
   renderizarMonoHorizontalDia6();
-  estadoJuegoDia6.textContent = `Ronda 1/${TOTAL_RONDAS_DIA_6} · Haz clic o toca cuando el moño pase por su oreja izquierda.`;
+  estadoJuegoDia6.textContent = "Haz clic o toca cuando el moño pase por su oreja izquierda.";
   alternarModal(modalJuegoDia6, true);
   iniciarMovimientoMonoDia6();
 }
