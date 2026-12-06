@@ -1,50 +1,94 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario de Adviento 🎄</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento · Para Calabaza</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <h1>🎄 Calendario de Adviento 🎄</h1>
-    <p class="subtitulo">Un detallito cada día de diciembre para ti</p>
+  <h1>Calendario de Adviento</h1>
+  <p class="subtitulo">Un detalle diario para acompañar tu diciembre, Calabaza</p>
 
-    <main class="contenedor"></main>
+  <main class="contenedor" aria-label="Tarjetas del calendario de adviento"></main>
 
-    <!-- Ventana modal especial para el Día 4 -->
-    <div id="modal-dia-4" class="modal-carta" aria-hidden="true">
-        <div class="hoja-carta hoja-carta-dia-4" role="dialog" aria-modal="true" aria-labelledby="titulo-dia-4">
-            <button type="button" id="cerrar-dia-4" class="cerrar-carta cerrar-dia-4" aria-label="Cerrar ventana del Día 4">✕</button>
-            <span id="badge-modal-dia-4" class="badge-dia-4"></span>
-            <h2 id="titulo-dia-4">Día 4 💖</h2>
-            <p id="frase-modal-dia-4" class="frase-modal-dia-4"></p>
-            <p id="nota-modal-dia-4" class="nota-extra-dia-4"></p>
-        </div>
+  <!-- Modal Día 4 · Elección #1 -->
+  <div id="modal-dia-4" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-dia-4">
+    <div class="hoja-carta hoja-carta-dia-4">
+      <button type="button" id="cerrar-dia-4" class="cerrar-carta cerrar-dia-4" aria-label="Cerrar tarjeta del Día 4">✕</button>
+      <span id="badge-modal-dia-4" class="badge-dia-4"></span>
+      <h2 id="titulo-dia-4"></h2>
+      <p id="frase-modal-dia-4" class="frase-modal-dia-4"></p>
+      <p id="nota-modal-dia-4" class="nota-extra-dia-4"></p>
     </div>
+  </div>
 
-    <!-- Minijuego exclusivo para desbloquear/abrir el Día 5 (Dan Da Dan) -->
-    <div id="modal-juego-dia-5" class="modal-carta" aria-hidden="true">
-        <div class="hoja-carta hoja-juego-dia-5" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-5">
-            <button type="button" id="cerrar-juego-dia-5" class="cerrar-carta cerrar-juego-dia-5" aria-label="Cerrar minijuego del Día 5">✕</button>
-            <span id="badge-juego-dia-5" class="badge-dia-5">⚡ TURBO DESAFÍO · RONDA 1/3</span>
-            <h2 id="titulo-juego-dia-5">¡Encuentra la bola de Okarun!</h2>
-            <p id="estado-juego-dia-5" class="estado-juego-dia-5">Ronda 1 de 3: toca una esfera para buscar la bola dorada.</p>
-            <div id="tablero-juego-dia-5" class="tablero-juego-dia-5" role="group" aria-label="Tablero de esferas"></div>
-        </div>
+  <!-- Modal minijuego Día 5 · Turbo Desafío -->
+  <div id="modal-juego-dia-5" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-5">
+    <div class="hoja-carta hoja-juego-dia-5">
+      <button type="button" id="cerrar-juego-dia-5" class="cerrar-carta cerrar-juego-dia-5" aria-label="Cerrar minijuego del Día 5">✕</button>
+      <span id="badge-juego-dia-5" class="badge-dia-5"></span>
+      <h2 id="titulo-juego-dia-5">Encuentra la bola dorada</h2>
+      <p id="estado-juego-dia-5" class="estado-juego-dia-5"></p>
+      <div id="tablero-juego-dia-5" class="tablero-juego-dia-5"></div>
     </div>
+  </div>
 
-    <!-- Ventana modal exclusiva para la carta del Día 8 -->
-    <div id="modal-carta" class="modal-carta" aria-hidden="true">
-        <div class="hoja-carta" role="dialog" aria-modal="true" aria-labelledby="titulo-carta">
-            <button type="button" id="cerrar-carta" class="cerrar-carta" aria-label="Cerrar carta">✕</button>
-            <h2 id="titulo-carta">Carta del Día 8 💌</h2>
-            <img id="imagen-carta" src="" alt="Recuerdo especial del día 8" class="imagen-carta">
-            <audio id="audio-carta-8" src="cancion-dia-8.mp3" preload="none" loop controls class="audio-carta"></audio>
-            <div id="cuerpo-carta" class="cuerpo-carta"></div>
-        </div>
+  <!-- Modal minijuego Día 6 · Alinear el moño de Hello Kitty -->
+  <div id="modal-juego-dia-6" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-6">
+    <div class="hoja-carta hoja-juego-dia-6">
+      <button type="button" id="cerrar-juego-dia-6" class="cerrar-carta cerrar-juego-dia-6" aria-label="Cerrar minijuego del Día 6">✕</button>
+      <span class="badge-dia-6">🎀 DESAFÍO HELLO KITTY</span>
+      <h2 id="titulo-juego-dia-6">Alinea el moño de Hello Kitty</h2>
+      <p id="estado-juego-dia-6" class="estado-juego-dia-6">Ronda 1/2 · Haz clic o toca cuando el moño pase por su oreja izquierda.</p>
+
+      <div id="escena-juego-dia-6" class="escena-juego-dia-6" role="button" tabindex="0" aria-label="Detener el moño en su lugar">
+        <svg class="svg-kitty-dia-6" viewBox="0 0 240 190" aria-hidden="true">
+          <path d="M52 76 L38 22 L92 48 Z" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M188 76 L202 22 L148 48 Z" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" stroke-linejoin="round" />
+          <ellipse cx="120" cy="112" rx="84" ry="64" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" />
+          <ellipse cx="86" cy="114" rx="6.5" ry="9.5" fill="#2D1B24" />
+          <ellipse cx="154" cy="114" rx="6.5" ry="9.5" fill="#2D1B24" />
+          <ellipse cx="120" cy="128" rx="9" ry="6" fill="#FFD43B" stroke="#2D1B24" stroke-width="3.5" />
+          <line x1="22" y1="98" x2="54" y2="104" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <line x1="18" y1="116" x2="52" y2="117" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <line x1="24" y1="134" x2="56" y2="129" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <line x1="218" y1="98" x2="186" y2="104" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <line x1="222" y1="116" x2="188" y2="117" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <line x1="216" y1="134" x2="184" y2="129" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
+          <g transform="translate(174, 48) rotate(24)">
+            <ellipse cx="-16" cy="0" rx="14" ry="11" fill="rgba(255, 92, 147, 0.14)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="5 4" />
+            <ellipse cx="16" cy="0" rx="14" ry="11" fill="rgba(255, 92, 147, 0.14)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="5 4" />
+            <circle cx="0" cy="0" r="8" fill="rgba(255, 92, 147, 0.2)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="4 3" />
+          </g>
+        </svg>
+
+        <svg id="mono-movil-dia-6" class="mono-movil-dia-6" viewBox="0 0 96 56" aria-hidden="true">
+          <ellipse cx="26" cy="28" rx="20" ry="16" fill="#FF5C93" stroke="#2D1B24" stroke-width="4" />
+          <ellipse cx="70" cy="28" rx="20" ry="16" fill="#FF5C93" stroke="#2D1B24" stroke-width="4" />
+          <circle cx="24" cy="28" r="6" fill="#FF8EB8" stroke="#2D1B24" stroke-width="3" />
+          <circle cx="72" cy="28" r="6" fill="#FF8EB8" stroke="#2D1B24" stroke-width="3" />
+          <circle cx="48" cy="28" r="11" fill="#FF4785" stroke="#2D1B24" stroke-width="4" />
+        </svg>
+      </div>
+
+      <div class="controles-juego-dia-6">
+        <button type="button" id="btn-detener-mono-dia-6" class="btn-detener-mono-dia-6">🎀 Detener moño</button>
+      </div>
     </div>
+  </div>
 
-    <script src="script.js"></script>
+  <!-- Modal carta Día 8 -->
+  <div id="modal-carta" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-carta">
+    <div class="hoja-carta">
+      <button type="button" id="cerrar-carta" class="cerrar-carta" aria-label="Cerrar carta del Día 8">✕</button>
+      <h2 id="titulo-carta"></h2>
+      <img id="imagen-carta" class="imagen-carta" src="" alt="" />
+      <audio id="audio-carta-8" class="audio-carta" controls preload="none"></audio>
+      <div id="cuerpo-carta" class="cuerpo-carta"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>

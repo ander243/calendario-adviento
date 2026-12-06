@@ -1,11 +1,10 @@
 const contenedor = document.querySelector('.contenedor');
+const DIAS_PREMIO = [2, 7, 13, 20, 26];
 
-const TU_NUMERO = "5214421391786";
-
-const GIFS_SNOOPY_RELLENO = [
-  { src: "snoopy-1.gif", alt: "Snoopy navideño 1" }, // Hueco después del Día 7
-  { src: "snoopy-2.gif", alt: "Snoopy navideño 2" }, // Hueco después del Día 23
-  { src: "snoopy-3.gif", alt: "Snoopy navideño 3" }  // Hueco final después del Día 31
+const GIFS_SNOOPY = [
+  { src: "snoopy-1.gif", alt: "Snoopy navideño 1" },
+  { src: "snoopy-2.gif", alt: "Snoopy navideño 2" },
+  { src: "snoopy-3.gif", alt: "Snoopy navideño 3" }
 ];
 
 const dia4Config = {
@@ -14,57 +13,24 @@ const dia4Config = {
   notaExtra: "En cualquier momento, plan o circunstancia, tú siempre vas primero."
 };
 
-// Configura aquí la imagen y el audio de la tarjeta del Día 5
 const dia5Config = {
   imagen: "Turbo_Granny_29_Infobox_29.png",
   alt: "Turbo Granny asomándose en el Día 5",
-  audio: "audio-dia-5.mp3", // Cambia por el nombre exacto de tu archivo de audio en la misma carpeta
+  audio: "audio-dia-5.mp3",
   volumen: 1.0
 };
 
-// Configura aquí el contenido especial del Día 24
 const dia24Config = {
-  gif: "santa-dia-24.gif",     // Cambia por el nombre exacto de tu GIF
+  gif: "santa-dia-24.gif",
   alt: "Santa Claus en Nochebuena",
-  audio: "hohoho-dia-24.mp3"   // Cambia por el nombre exacto de tu audio
+  audio: "hohoho-dia-24.mp3"
 };
 
-function crearNieveFondo(cantidad = 36) {
-  const capaNieve = document.createElement('div');
-  capaNieve.id = 'nieve-fondo';
-  capaNieve.setAttribute('aria-hidden', 'true');
-
-  for (let i = 0; i < cantidad; i++) {
-    const copo = document.createElement('span');
-    copo.classList.add('copo-nieve');
-    copo.textContent = '❄';
-
-    const tamano = (Math.random() * 0.75 + 0.65).toFixed(2);
-    const izquierda = (Math.random() * 100).toFixed(2);
-    const duracion = (Math.random() * 7 + 7).toFixed(2);
-    const retraso = -(Math.random() * 12).toFixed(2);
-    const opacidad = (Math.random() * 0.45 + 0.3).toFixed(2);
-
-    copo.style.left = `${izquierda}%`;
-    copo.style.fontSize = `${tamano}rem`;
-    copo.style.opacity = opacidad;
-    copo.style.animationDuration = `${duracion}s`;
-    copo.style.animationDelay = `${retraso}s`;
-
-    capaNieve.appendChild(copo);
-  }
-
-  document.body.prepend(capaNieve);
-}
-
-crearNieveFondo();
-
-// Configura aquí el contenido especial del Día 8
 const cartaDia8 = {
   titulo: "Para ti, Calabaza. 💌",
-  imagen: "carta-dia-8.jpg", // Cambia por el nombre exacto de tu imagen en la misma carpeta
+  imagen: "carta-dia-8.jpg",
   alt: "Imagen especial para el día 8",
-  audio: "cancion-dia-8.mp3", // Cambia por el nombre exacto de tu archivo de audio en la misma carpeta
+  audio: "cancion-dia-8.mp3",
   parrafos: [
     "Sabes amiga hoy es un día muy especial, al menos para mí, porque hoy hace 1 año conocí a la personita que sin saberlo tomaría gran importancia en mi vida.",
     "Y es que como iba a saber que esa chica que se suponía sería una compañera más o si acaso solo una amiga del trabajo llegaría a ser alguien de quien no quiero alejarme jamás, alguien con quien adoro pasar el tiempo, alguien por quien me preocupo genuinamente y que me importa incluso más que mí mismo.",
@@ -80,73 +46,114 @@ const frases = [
   "✨ Tienes una luz única que alegra cualquier lugar al que llegas.",
   "💖 Hoy y siempre te prefiero 1000 veces frente a cualquier otra persona; eres mi elección favorita.",
   "💖 Tenerte como mejor amiga es de las mejores suertes de mi vida.",
-  "☕ Vale por una salida por café o algo rico cuando quieras.",
-  "🌸 Admiro muchísimo tu forma de ser y el corazón tan grande que tienes.",
+  "🔥 ¡Échale muchas ganas! Eres muy buena en lo que haces y puedes lograr lo que te propongas.",
+  "☕ Vale por una salida para comprarte un postre cuando quieras.",
   "💌 Carta especial del Día 8",
-  "🍣 Vale para ir a comer sushi.",
+  "✨ Amo terminar el día hablando contigo y contarnos cómo nos fue; es de mis partes favoritas.",
   "🦋 Mereces todas las cosas bonitas que la vida tiene preparadas para ti.",
   "💫 Tu amistad es mi lugar seguro pase lo que pase.",
   "🌻 Eres una persona auténtica y simplemente irreemplazable.",
-  "🎬 Vale por una salida al cine.",
-  "🎁 El mejor regalo de este año fue los momentos que comparti contigo.",
+  "🍣 Vale para invitarte a comer sushi.",
+  "⭐ Hoy es un gran día para sonreír y disfrutar lo que haces.",
   "🎃 Calabaza eres la unica a la que puedo llamar mi mejor amiga, te quiero mucho.",
   "⭐ Que nunca se te olvide lo valiosa e importante que eres para mí.",
-  "🍫 Tómate un respiro hoy, consiéntete y descansa un ratito.",
+  "💖 Qué suerte coincidir contigo y compartir tantas risas y buenos ratos.",
   "🌈 Gracias por estar en las buenas, en las malas y en las locuras.",
   "💎 Eres oro puro; nunca cambies esa esencia tan bonita que tienes.",
-  "🕊️ Suelta lo que te pesa: estás cerrando el año siendo más sabia.",
+  "🎬 Vale para invitarte al cine.",
   "🎶 Cada recuerdo contigo se vuelve una de mis historias favoritas.",
   "🌙 Pase lo que pase, siempre vas a contar conmigo.",
   "✨ Tienes una vibra increíble y una sonrisa que me hace feliz.",
   "🎅 ¡Feliz Nochebuena! Te tengo un obsequio, no puedo esperar para dartelo.",
   "🎄 ¡Feliz Navidad! Te mando el abrazo más fuerte del mundo.",
-  "🌎 Que llegaras a mi vida cambio mi mundo, gracias por todo.",
+  "🎟️ Vale para ir de shopping.",
   "💫 Lo mejor de tu historia apenas está comenzando.",
-  "🎟️ Vale para una salida a comer o hacer lo que quieras.",
-  "🔥 Tienes un talento y una inteligencia admirables; créetelo más.",
+  "💖 Cada momento que paso contigo suma recuerdos que guardo con muchísimo cariño.",
+  "🎁 El mejor regalo de este año fue los momentos que comparti contigo.",
   "🥂 Brindemos por todo lo que superamos este año juntos.",
   "🎆 ¡Feliz Año Nuevo! Por muchos años más siendo mejores amigos."
 ];
 
-// Días (1 a 31) que muestran el botón para canjear el cupón por WhatsApp
-const diasConCupon = {
-  2: "¡Hola! Abrí el Día 2 del calendario y quiero canjear mi vale por un combo de Burger King con juguete de Snoopy 🍔",
-  6: "¡Hola! Abrí el Día 6 del calendario y quiero canjear mi vale por una salida por café o algo rico ☕",
-  9: "¡Hola! Abrí el Día 9 del calendario y quiero canjear mi vale para ir a comer sushi 🍣",
-  13: "¡Hola! Abrí el Día 13 del calendario y quiero canjear mi vale por una salida al cine 🎬",
-  28: "¡Hola! Abrí el Día 28 del calendario y quiero canjear mi vale para una salida a comer o hacer lo que quiera 🎟️"
+function separarEmojiYTexto(frase) {
+  const textoLimpio = frase.trim();
+  const match = textoLimpio.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u);
+  if (!match) return { emoji: "", texto: textoLimpio };
+  return {
+    emoji: match[1],
+    texto: textoLimpio.slice(match[0].length)
+  };
+}
+
+const PATRON_CALABAZA = {
+  C: [[0.9, 0], [0.55, 0], [0.2, 0.08], [0, 0.35], [0, 0.65], [0.2, 0.92], [0.55, 1], [0.9, 1]],
+  A: [[0.45, 0], [0.25, 0.32], [0.65, 0.32], [0.1, 0.66], [0.45, 0.66], [0.8, 0.66], [0, 1], [0.9, 1]],
+  L: [[0.1, 0], [0.1, 0.25], [0.1, 0.5], [0.1, 0.75], [0.1, 1], [0.45, 1], [0.8, 1]],
+  B: [[0.05, 0], [0.45, 0], [0.8, 0.14], [0.05, 0.48], [0.48, 0.48], [0.85, 0.64], [0.05, 1], [0.45, 1], [0.8, 0.88]],
+  Z: [[0, 0], [0.45, 0], [0.9, 0], [0.62, 0.34], [0.32, 0.68], [0, 1], [0.45, 1], [0.9, 1]]
 };
 
-// Coordenadas (x, y en %) dentro del área para formar "CALABAZA"
-const PATRON_LETRAS_CALABAZA = {
-  C: [
-    [0.9, 0.0], [0.55, 0.0], [0.2, 0.08], [0.0, 0.35],
-    [0.0, 0.65], [0.2, 0.92], [0.55, 1.0], [0.9, 1.0]
-  ],
-  A: [
-    [0.45, 0.0], [0.25, 0.32], [0.65, 0.32], [0.1, 0.66],
-    [0.45, 0.66], [0.8, 0.66], [0.0, 1.0], [0.9, 1.0]
-  ],
-  L: [
-    [0.1, 0.0], [0.1, 0.25], [0.1, 0.5], [0.1, 0.75],
-    [0.1, 1.0], [0.45, 1.0], [0.8, 1.0]
-  ],
-  B: [
-    [0.05, 0.0], [0.45, 0.0], [0.8, 0.14], [0.05, 0.48],
-    [0.48, 0.48], [0.85, 0.64], [0.05, 1.0], [0.45, 1.0], [0.8, 0.88]
-  ],
-  Z: [
-    [0.0, 0.0], [0.45, 0.0], [0.9, 0.0], [0.62, 0.34],
-    [0.32, 0.68], [0.0, 1.0], [0.45, 1.0], [0.9, 1.0]
-  ]
-};
+// Nieve de fondo
+(function crearNieve(cantidad = 32) {
+  const capa = document.createElement('div');
+  capa.id = 'nieve-fondo';
+  capa.setAttribute('aria-hidden', 'true');
+
+  for (let i = 0; i < cantidad; i++) {
+    const copo = document.createElement('span');
+    copo.className = 'copo-nieve';
+    copo.textContent = '❄';
+    copo.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+    copo.style.fontSize = `${(Math.random() * 0.75 + 0.65).toFixed(2)}rem`;
+    copo.style.opacity = (Math.random() * 0.45 + 0.3).toFixed(2);
+    copo.style.animationDuration = `${(Math.random() * 7 + 7).toFixed(2)}s`;
+    copo.style.animationDelay = `${-(Math.random() * 12).toFixed(2)}s`;
+    capa.appendChild(copo);
+  }
+  document.body.prepend(capa);
+})();
+
+// Utilidad general para modales
+function alternarModal(modal, abrir) {
+  if (!modal) return;
+  modal.classList.toggle('abierta', abrir);
+  modal.setAttribute('aria-hidden', String(!abrir));
+}
+
+function controlarAudio(audio, reproducir, volumen = 1.0) {
+  if (!audio) return;
+  if (reproducir) {
+    audio.loop = false;
+    audio.volume = volumen;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+}
+
+// Control de tarjetas abiertas / cerradas
+const tarjetasPorDia = new Map();
+
+function detenerAudiosTarjetas() {
+  contenedor.querySelectorAll('.audio-dia-5, .audio-dia-24').forEach((audio) => {
+    controlarAudio(audio, false);
+  });
+  document.getElementById('gif-santa-pantalla')?.remove();
+}
+
+function cerrarTodasLasTarjetas() {
+  contenedor.querySelectorAll('.tarjeta.volteada').forEach((t) => {
+    t.classList.remove('volteada');
+  });
+  detenerAudiosTarjetas();
+}
+
+// Día 4: corazones formando "CALABAZA"
+const modalDia4 = document.getElementById('modal-dia-4');
 
 function lanzarCorazonesDia4() {
-  const capaPrevia = document.getElementById('corazones-dia-4');
-  if (capaPrevia) {
-    capaPrevia.remove();
-  }
-
+  document.getElementById('corazones-dia-4')?.remove();
   const capa = document.createElement('div');
   capa.id = 'corazones-dia-4';
   capa.setAttribute('aria-hidden', 'true');
@@ -154,193 +161,81 @@ function lanzarCorazonesDia4() {
   const corazones = ['💖', '❤️', '💗'];
   const esMovil = window.innerWidth <= 600;
   const tamanoBase = esMovil ? 0.56 : 1.1;
-
   const palabra = "CALABAZA";
-  const anchoCartel = esMovil
-    ? window.innerWidth * 0.96
-    : Math.min(window.innerWidth * 0.92, 760);
+  const anchoCartel = esMovil ? window.innerWidth * 0.96 : Math.min(window.innerWidth * 0.92, 760);
   const altoCartel = esMovil ? 78 : 120;
   const leftCartel = (window.innerWidth - anchoCartel) / 2;
   const topCartel = window.innerHeight * (esMovil ? 0.09 : 0.14);
-
-  const inicioX = esMovil ? 2 : 5;
-  const anchoTotal = esMovil ? 96 : 90;
-  const inicioY = 14;
-  const altoLetra = 68;
-  const pasoX = anchoTotal / palabra.length;
+  const pasoX = (esMovil ? 96 : 90) / palabra.length;
   const anchoLetra = pasoX * (esMovil ? 0.62 : 0.72);
+  const inicioX = esMovil ? 2 : 5;
 
-  const puntosSeparados = [];
+  let idx = 0;
   palabra.split("").forEach((letra, idxLetra) => {
-    const matriz = PATRON_LETRAS_CALABAZA[letra] || PATRON_LETRAS_CALABAZA.A;
-    const baseX = inicioX + idxLetra * pasoX;
-
+    const matriz = PATRON_CALABAZA[letra] || PATRON_CALABAZA.A;
     matriz.forEach(([rx, ry]) => {
-      puntosSeparados.push({
-        x: baseX + rx * anchoLetra,
-        y: inicioY + ry * altoLetra
-      });
+      const destinoX = leftCartel + ((inicioX + idxLetra * pasoX + rx * anchoLetra) / 100) * anchoCartel;
+      const destinoY = topCartel + ((14 + ry * 68) / 100) * altoCartel;
+      const angulo = (idx / 24) * Math.PI * 2;
+      const origenX = destinoX + Math.cos(angulo) * (window.innerWidth * 0.7);
+      const origenY = destinoY + Math.sin(angulo) * (window.innerHeight * 0.7);
+
+      const corazon = document.createElement('span');
+      corazon.className = 'corazon-dia-4';
+      corazon.textContent = corazones[idx % corazones.length];
+      corazon.style.left = `calc(${destinoX.toFixed(1)}px - ${tamanoBase / 2}rem)`;
+      corazon.style.top = `calc(${destinoY.toFixed(1)}px - ${tamanoBase / 2}rem)`;
+      corazon.style.fontSize = `${tamanoBase}rem`;
+      corazon.style.setProperty('--desde-x', `${(origenX - destinoX).toFixed(1)}px`);
+      corazon.style.setProperty('--desde-y', `${(origenY - destinoY).toFixed(1)}px`);
+      corazon.style.animationDuration = '6.2s';
+      corazon.style.animationDelay = `${(idx * 0.05).toFixed(2)}s`;
+      capa.appendChild(corazon);
+      idx++;
     });
   });
 
-  const anchoVW = window.innerWidth;
-  const altoVH = window.innerHeight;
-
-  puntosSeparados.forEach((punto, idx) => {
-    const destinoX = leftCartel + (punto.x / 100) * anchoCartel;
-    const destinoY = topCartel + (punto.y / 100) * altoCartel;
-
-    const direccion = idx % 8;
-    let origenX = destinoX;
-    let origenY = destinoY;
-
-    switch (direccion) {
-      case 0:
-        origenX = Math.random() * anchoVW;
-        origenY = -80;
-        break;
-      case 1:
-        origenX = anchoVW + 80;
-        origenY = Math.random() * altoVH;
-        break;
-      case 2:
-        origenX = Math.random() * anchoVW;
-        origenY = altoVH + 80;
-        break;
-      case 3:
-        origenX = -80;
-        origenY = Math.random() * altoVH;
-        break;
-      case 4:
-        origenX = -70;
-        origenY = -70;
-        break;
-      case 5:
-        origenX = anchoVW + 70;
-        origenY = -70;
-        break;
-      case 6:
-        origenX = -70;
-        origenY = altoVH + 70;
-        break;
-      case 7:
-        origenX = anchoVW + 70;
-        origenY = altoVH + 70;
-        break;
-    }
-
-    const deltaX = (origenX - destinoX).toFixed(1);
-    const deltaY = (origenY - destinoY).toFixed(1);
-    const retraso = (idx * 0.05).toFixed(2);
-
-    const corazon = document.createElement('span');
-    corazon.classList.add('corazon-dia-4');
-    corazon.textContent = corazones[idx % corazones.length];
-    corazon.style.left = `calc(${destinoX.toFixed(1)}px - ${tamanoBase / 2}rem)`;
-    corazon.style.top = `calc(${destinoY.toFixed(1)}px - ${tamanoBase / 2}rem)`;
-    corazon.style.fontSize = `${tamanoBase}rem`;
-    corazon.style.setProperty('--desde-x', `${deltaX}px`);
-    corazon.style.setProperty('--desde-y', `${deltaY}px`);
-    corazon.style.animationDuration = '6.2s';
-    corazon.style.animationDelay = `${retraso}s`;
-
-    capa.appendChild(corazon);
-  });
-
   document.body.appendChild(capa);
-
-  const ultimoRetrasoMs = (puntosSeparados.length - 1) * 50;
-  const tiempoTotal = ultimoRetrasoMs + 6300;
-  setTimeout(() => {
-    capa.remove();
-  }, tiempoTotal);
+  setTimeout(() => capa.remove(), idx * 50 + 6300);
 }
 
-// Modal del Día 4
-const modalDia4 = document.getElementById('modal-dia-4');
-const btnCerrarDia4 = document.getElementById('cerrar-dia-4');
-const badgeModalDia4 = document.getElementById('badge-modal-dia-4');
-const tituloModalDia4 = document.getElementById('titulo-dia-4');
-const fraseModalDia4 = document.getElementById('frase-modal-dia-4');
-const notaModalDia4 = document.getElementById('nota-modal-dia-4');
-
 function abrirModalDia4() {
-  if (!modalDia4) return;
-  badgeModalDia4.textContent = dia4Config.badge;
-  tituloModalDia4.textContent = dia4Config.titulo;
-  fraseModalDia4.textContent = frases[3];
-  notaModalDia4.textContent = dia4Config.notaExtra;
-
-  modalDia4.classList.add('abierta');
-  modalDia4.setAttribute('aria-hidden', 'false');
-
+  document.getElementById('badge-modal-dia-4').textContent = dia4Config.badge;
+  document.getElementById('titulo-dia-4').textContent = dia4Config.titulo;
+  document.getElementById('frase-modal-dia-4').textContent = separarEmojiYTexto(frases[3]).texto;
+  document.getElementById('nota-modal-dia-4').textContent = dia4Config.notaExtra;
+  alternarModal(modalDia4, true);
   lanzarCorazonesDia4();
 }
 
 function cerrarModalDia4() {
-  if (!modalDia4) return;
-  modalDia4.classList.remove('abierta');
-  modalDia4.setAttribute('aria-hidden', 'true');
-
-  const capaCorazones = document.getElementById('corazones-dia-4');
-  if (capaCorazones) {
-    capaCorazones.remove();
-  }
+  alternarModal(modalDia4, false);
+  document.getElementById('corazones-dia-4')?.remove();
 }
 
-if (btnCerrarDia4) {
-  btnCerrarDia4.addEventListener('click', cerrarModalDia4);
-}
+document.getElementById('cerrar-dia-4')?.addEventListener('click', cerrarModalDia4);
+modalDia4?.addEventListener('click', (e) => { if (e.target === modalDia4) cerrarModalDia4(); });
 
-if (modalDia4) {
-  modalDia4.addEventListener('click', (e) => {
-    if (e.target === modalDia4) {
-      cerrarModalDia4();
-    }
-  });
-}
-
-// Helpers para el audio del Día 5
-function reproducirAudioDia5(tarjetaElemento) {
-  if (!tarjetaElemento || !dia5Config.audio) return;
-  const audio5 = tarjetaElemento.querySelector('.audio-dia-5');
-  if (!audio5) return;
-  audio5.loop = false;
-  audio5.volume = 1.0;
-  audio5.currentTime = 0;
-  audio5.play().catch(() => {});
-}
-
-function detenerAudioDia5(tarjetaElemento) {
-  if (!tarjetaElemento) return;
-  const audio5 = tarjetaElemento.querySelector('.audio-dia-5');
-  if (!audio5) return;
-  audio5.pause();
-  audio5.currentTime = 0;
-}
-
-// Minijuego del Día 5: 3 rondas encontrando la bola dorada de Okarun
+// Día 5: minijuego de 3 rondas
 const modalJuegoDia5 = document.getElementById('modal-juego-dia-5');
-const btnCerrarJuegoDia5 = document.getElementById('cerrar-juego-dia-5');
 const badgeJuegoDia5 = document.getElementById('badge-juego-dia-5');
 const tableroJuegoDia5 = document.getElementById('tablero-juego-dia-5');
 const estadoJuegoDia5 = document.getElementById('estado-juego-dia-5');
 
 const TOTAL_RONDAS_DIA_5 = 3;
-
-let tarjetaDia5Pendiente = null;
-let juegoDia5Resuelto = false;
-let rondaActualDia5 = 1;
-let indiceBolaOkarun = 0;
-let timerSiguienteAccionDia5 = null;
-
-const pistasVaciasDia5 = [
+const pistasDia5 = [
   "¡Fallaste! Turbo Granny movió la bola a otra esfera.",
   "¡Por ahí no estaba! La bola cambió de lugar.",
   "¡Casi! La bola dorada saltó a otro lado."
 ];
 
-function crearSvgBolaDoradaOkarun() {
+let tarjetaDia5Pendiente = null;
+let juegoDia5Resuelto = false;
+let rondaActualDia5 = 1;
+let indiceBolaOkarun = 0;
+let timerDia5 = null;
+
+function svgBolaDorada() {
   return `
     <svg class="svg-bola-okarun" viewBox="0 0 80 80" width="54" height="54" aria-hidden="true">
       <defs>
@@ -350,167 +245,263 @@ function crearSvgBolaDoradaOkarun() {
           <stop offset="68%" stop-color="#F59E0B" />
           <stop offset="100%" stop-color="#B45309" />
         </radialGradient>
-        <radialGradient id="auraDoradaOkarun" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#FFE600" stop-opacity="0.75" />
-          <stop offset="65%" stop-color="#C084FC" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#C084FC" stop-opacity="0" />
-        </radialGradient>
       </defs>
-      <circle cx="40" cy="40" r="37" fill="url(#auraDoradaOkarun)" />
-      <path d="M12 24 C20 12, 34 8, 44 10" fill="none" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round" />
-      <path d="M68 54 C60 67, 46 71, 35 69" fill="none" stroke="#FFE600" stroke-width="2.5" stroke-linecap="round" />
-      <circle cx="40" cy="40" r="21" fill="url(#gradBolaDorada)" stroke="#FEF08A" stroke-width="2" />
+      <circle cx="40" cy="40" r="24" fill="url(#gradBolaDorada)" stroke="#FEF08A" stroke-width="2" />
       <ellipse cx="32" cy="29" rx="7" ry="4.5" transform="rotate(-28 32 29)" fill="#FFFFFF" opacity="0.85" />
-      <circle cx="51" cy="50" r="3" fill="#FEF08A" opacity="0.7" />
     </svg>
   `;
 }
 
-function moverBolaOkarunAEsferaDistinta() {
-  let nuevaPosicion = Math.floor(Math.random() * 9);
-  if (nuevaPosicion === indiceBolaOkarun) {
-    nuevaPosicion = (indiceBolaOkarun + 1 + Math.floor(Math.random() * 8)) % 9;
-  }
-  indiceBolaOkarun = nuevaPosicion;
-}
-
-function actualizarIndicadorRondaDia5() {
-  if (badgeJuegoDia5) {
-    badgeJuegoDia5.textContent = `⚡ TURBO DESAFÍO · RONDA ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5}`;
-  }
-}
-
-function renderizarTableroDia5(ronda = 1, mensajeInicial = null) {
-  if (!tableroJuegoDia5) return;
+function renderizarTableroDia5(ronda = 1, mensaje = null) {
   rondaActualDia5 = ronda;
-  actualizarIndicadorRondaDia5();
-  tableroJuegoDia5.innerHTML = "";
   juegoDia5Resuelto = false;
   indiceBolaOkarun = Math.floor(Math.random() * 9);
-  estadoJuegoDia5.textContent = mensajeInicial || `Ronda ${rondaActualDia5} de ${TOTAL_RONDAS_DIA_5}: toca una esfera para buscar la bola dorada.`;
+  badgeJuegoDia5.textContent = `⚡ TURBO DESAFÍO · RONDA ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5}`;
+  estadoJuegoDia5.textContent = mensaje || `Ronda ${rondaActualDia5} de ${TOTAL_RONDAS_DIA_5}: toca una esfera para buscar la bola dorada.`;
+  tableroJuegoDia5.innerHTML = "";
 
-  const botonesEsfera = [];
-
+  const botones = [];
   for (let i = 0; i < 9; i++) {
-    const botonEsfera = document.createElement('button');
-    botonEsfera.type = 'button';
-    botonEsfera.className = 'esfera-dia-5';
-    botonEsfera.setAttribute('aria-label', `Esfera ${i + 1}`);
-    botonEsfera.textContent = '⚡';
-    botonesEsfera.push(botonEsfera);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'esfera-dia-5';
+    btn.setAttribute('aria-label', `Esfera ${i + 1}`);
+    btn.textContent = '⚡';
+    botones.push(btn);
 
-    botonEsfera.addEventListener('click', () => {
-      if (juegoDia5Resuelto || botonEsfera.disabled) return;
+    btn.addEventListener('click', () => {
+      if (juegoDia5Resuelto || btn.disabled) return;
 
       if (i === indiceBolaOkarun) {
         juegoDia5Resuelto = true;
-        botonesEsfera.forEach((btn) => {
-          btn.disabled = true;
-          btn.classList.remove('desactivada');
-        });
-        botonEsfera.classList.add('bola-okarun');
-        botonEsfera.innerHTML = crearSvgBolaDoradaOkarun();
+        botones.forEach((b) => { b.disabled = true; b.classList.remove('desactivada'); });
+        btn.classList.add('bola-okarun');
+        btn.innerHTML = svgBolaDorada();
 
         if (rondaActualDia5 < TOTAL_RONDAS_DIA_5) {
           estadoJuegoDia5.textContent = `¡Ronda ${rondaActualDia5} superada! Preparando ronda ${rondaActualDia5 + 1}...`;
-          timerSiguienteAccionDia5 = setTimeout(() => {
-            renderizarTableroDia5(
-              rondaActualDia5 + 1,
-              `¡Ronda ${rondaActualDia5 + 1} de ${TOTAL_RONDAS_DIA_5}! Busca la bola dorada de nuevo.`
-            );
+          timerDia5 = setTimeout(() => {
+            renderizarTableroDia5(rondaActualDia5 + 1, `¡Ronda ${rondaActualDia5 + 1} de ${TOTAL_RONDAS_DIA_5}! Busca la bola dorada de nuevo.`);
           }, 800);
         } else {
           estadoJuegoDia5.textContent = "¡Completaste las 3 rondas! Abriendo el Día 5...";
-          timerSiguienteAccionDia5 = setTimeout(() => {
-            const tarjetaObjetivo = tarjetaDia5Pendiente;
+          timerDia5 = setTimeout(() => {
+            const objetivo = tarjetaDia5Pendiente;
             cerrarJuegoDia5(false);
-            if (tarjetaObjetivo && !tarjetaObjetivo.classList.contains('volteada')) {
-              tarjetaObjetivo.classList.add('volteada');
-              reproducirAudioDia5(tarjetaObjetivo);
+            if (objetivo && !objetivo.classList.contains('volteada')) {
+              cerrarTodasLasTarjetas();
+              objetivo.classList.add('volteada');
+              controlarAudio(objetivo.querySelector('.audio-dia-5'), true, dia5Config.volumen);
             }
           }, 900);
         }
       } else {
-        botonesEsfera.forEach((btn, idx) => {
-          const esUltimaFallada = idx === i;
-          btn.disabled = esUltimaFallada;
-          btn.classList.toggle('desactivada', esUltimaFallada);
-          btn.textContent = esUltimaFallada ? '👻' : '⚡';
+        botones.forEach((b, idx) => {
+          b.disabled = idx === i;
+          b.classList.toggle('desactivada', idx === i);
+          b.textContent = idx === i ? '👻' : '⚡';
         });
-        moverBolaOkarunAEsferaDistinta();
-        estadoJuegoDia5.textContent = `Ronda ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5} · ${pistasVaciasDia5[i % pistasVaciasDia5.length]}`;
+        let nueva = Math.floor(Math.random() * 9);
+        if (nueva === indiceBolaOkarun) nueva = (nueva + 1) % 9;
+        indiceBolaOkarun = nueva;
+        estadoJuegoDia5.textContent = `Ronda ${rondaActualDia5}/${TOTAL_RONDAS_DIA_5} · ${pistasDia5[i % pistasDia5.length]}`;
       }
     });
 
-    tableroJuegoDia5.appendChild(botonEsfera);
+    tableroJuegoDia5.appendChild(btn);
   }
 }
 
-function abrirJuegoDia5(tarjetaElemento) {
-  if (!modalJuegoDia5) return;
-  if (timerSiguienteAccionDia5) {
-    clearTimeout(timerSiguienteAccionDia5);
-    timerSiguienteAccionDia5 = null;
-  }
-  tarjetaDia5Pendiente = tarjetaElemento;
+function abrirJuegoDia5(tarjeta) {
+  clearTimeout(timerDia5);
+  tarjetaDia5Pendiente = tarjeta;
   renderizarTableroDia5(1);
-  modalJuegoDia5.classList.add('abierta');
-  modalJuegoDia5.setAttribute('aria-hidden', 'false');
+  alternarModal(modalJuegoDia5, true);
 }
 
-function cerrarJuegoDia5(limpiarPendiente = true) {
-  if (!modalJuegoDia5) return;
-  if (timerSiguienteAccionDia5) {
-    clearTimeout(timerSiguienteAccionDia5);
-    timerSiguienteAccionDia5 = null;
+function cerrarJuegoDia5(limpiar = true) {
+  clearTimeout(timerDia5);
+  alternarModal(modalJuegoDia5, false);
+  if (limpiar) tarjetaDia5Pendiente = null;
+}
+
+document.getElementById('cerrar-juego-dia-5')?.addEventListener('click', () => cerrarJuegoDia5(true));
+modalJuegoDia5?.addEventListener('click', (e) => { if (e.target === modalJuegoDia5) cerrarJuegoDia5(true); });
+
+// Día 6: minijuego de detener el moño en movimiento horizontal (3 rondas, dificultad alta)
+const modalJuegoDia6 = document.getElementById('modal-juego-dia-6');
+const estadoJuegoDia6 = document.getElementById('estado-juego-dia-6');
+const escenaJuegoDia6 = document.getElementById('escena-juego-dia-6');
+const monoMovilDia6 = document.getElementById('mono-movil-dia-6');
+const btnDetenerMonoDia6 = document.getElementById('btn-detener-mono-dia-6');
+
+let tarjetaDia6Pendiente = null;
+let juegoDia6Resuelto = false;
+let monoDia6EnMovimiento = false;
+let animFrameDia6 = null;
+let ultimoTiempoDia6 = 0;
+let posHorizontalMonoDia6 = 16;
+let direccionMonoDia6 = 1;
+let rondaActualDia6 = 1;
+const TOTAL_RONDAS_DIA_6 = 3;
+const VELOCIDAD_BASE_MONO_DIA_6 = 104;
+const INCREMENTO_VELOCIDAD_DIA_6 = 28;
+const OBJETIVO_MONO_DIA_6 = 72.5;
+const TOLERANCIA_MONO_DIA_6 = 3.2;
+let timerDia6 = null;
+let timerReintentoDia6 = null;
+
+function obtenerVelocidadMonoDia6() {
+  return VELOCIDAD_BASE_MONO_DIA_6 + (rondaActualDia6 - 1) * INCREMENTO_VELOCIDAD_DIA_6;
+}
+
+function renderizarMonoHorizontalDia6() {
+  if (!monoMovilDia6) return;
+  monoMovilDia6.style.left = `${posHorizontalMonoDia6.toFixed(2)}%`;
+  monoMovilDia6.style.top = "25.5%";
+  monoMovilDia6.style.transform = "translate(-50%, -50%) rotate(24deg)";
+}
+
+function detenerAnimacionMonoDia6() {
+  monoDia6EnMovimiento = false;
+  if (animFrameDia6 !== null) {
+    cancelAnimationFrame(animFrameDia6);
+    animFrameDia6 = null;
   }
-  modalJuegoDia5.classList.remove('abierta');
-  modalJuegoDia5.setAttribute('aria-hidden', 'true');
-  if (limpiarPendiente) {
-    tarjetaDia5Pendiente = null;
+  ultimoTiempoDia6 = 0;
+}
+
+function pasoMovimientoMonoDia6(timestamp) {
+  if (!monoDia6EnMovimiento || juegoDia6Resuelto) return;
+  if (!ultimoTiempoDia6) ultimoTiempoDia6 = timestamp;
+  const deltaSeg = Math.min((timestamp - ultimoTiempoDia6) / 1000, 0.05);
+  ultimoTiempoDia6 = timestamp;
+
+  posHorizontalMonoDia6 += direccionMonoDia6 * obtenerVelocidadMonoDia6() * deltaSeg;
+  if (posHorizontalMonoDia6 >= 84) {
+    posHorizontalMonoDia6 = 84;
+    direccionMonoDia6 = -1;
+  } else if (posHorizontalMonoDia6 <= 16) {
+    posHorizontalMonoDia6 = 16;
+    direccionMonoDia6 = 1;
   }
+
+  renderizarMonoHorizontalDia6();
+  animFrameDia6 = requestAnimationFrame(pasoMovimientoMonoDia6);
 }
 
-if (btnCerrarJuegoDia5) {
-  btnCerrarJuegoDia5.addEventListener('click', () => cerrarJuegoDia5(true));
+function iniciarMovimientoMonoDia6() {
+  detenerAnimacionMonoDia6();
+  if (juegoDia6Resuelto) return;
+  monoDia6EnMovimiento = true;
+  if (btnDetenerMonoDia6) btnDetenerMonoDia6.disabled = false;
+  animFrameDia6 = requestAnimationFrame(pasoMovimientoMonoDia6);
 }
 
-if (modalJuegoDia5) {
-  modalJuegoDia5.addEventListener('click', (e) => {
-    if (e.target === modalJuegoDia5) {
-      cerrarJuegoDia5(true);
+function intentarDetenerMonoDia6() {
+  if (juegoDia6Resuelto || !monoDia6EnMovimiento) return;
+  detenerAnimacionMonoDia6();
+  if (btnDetenerMonoDia6) btnDetenerMonoDia6.disabled = true;
+
+  const distancia = Math.abs(posHorizontalMonoDia6 - OBJETIVO_MONO_DIA_6);
+
+  if (distancia <= TOLERANCIA_MONO_DIA_6) {
+    if (rondaActualDia6 < TOTAL_RONDAS_DIA_6) {
+      rondaActualDia6 += 1;
+      estadoJuegoDia6.textContent = `🎀 ¡Ronda ${rondaActualDia6 - 1} lista! Ronda ${rondaActualDia6} de ${TOTAL_RONDAS_DIA_6}: sube la velocidad...`;
+      clearTimeout(timerReintentoDia6);
+      timerReintentoDia6 = setTimeout(() => {
+        if (!juegoDia6Resuelto && modalJuegoDia6?.classList.contains('abierta')) {
+          posHorizontalMonoDia6 = Math.random() < 0.5 ? 16 : 84;
+          direccionMonoDia6 = posHorizontalMonoDia6 < 50 ? 1 : -1;
+          renderizarMonoHorizontalDia6();
+          iniciarMovimientoMonoDia6();
+        }
+      }, 750);
+      return;
     }
-  });
+
+    juegoDia6Resuelto = true;
+    posHorizontalMonoDia6 = OBJETIVO_MONO_DIA_6;
+    renderizarMonoHorizontalDia6();
+    monoMovilDia6?.classList.add('encajado');
+    estadoJuegoDia6.textContent = "🎀 ¡Épico! Completaste las 3 rondas. Abriendo el Día 6...";
+
+    timerDia6 = setTimeout(() => {
+      const objetivo = tarjetaDia6Pendiente;
+      cerrarJuegoDia6(false);
+      if (objetivo && !objetivo.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        objetivo.classList.add('volteada');
+      }
+    }, 850);
+  } else {
+    estadoJuegoDia6.textContent = posHorizontalMonoDia6 < OBJETIVO_MONO_DIA_6
+      ? "¡Muy pronto! Espera un poco más a que llegue a su oreja."
+      : "¡Te pasaste! Intenta detenerlo justo sobre la guía.";
+
+    clearTimeout(timerReintentoDia6);
+    timerReintentoDia6 = setTimeout(() => {
+      if (!juegoDia6Resuelto && modalJuegoDia6?.classList.contains('abierta')) {
+        estadoJuegoDia6.textContent = `Ronda ${rondaActualDia6}/${TOTAL_RONDAS_DIA_6} · Haz clic o toca cuando pase por su oreja izquierda.`;
+        iniciarMovimientoMonoDia6();
+      }
+    }, 750);
+  }
 }
 
-// Modal del Día 8
+function abrirJuegoDia6(tarjeta) {
+  clearTimeout(timerDia6);
+  clearTimeout(timerReintentoDia6);
+  tarjetaDia6Pendiente = tarjeta;
+  juegoDia6Resuelto = false;
+  rondaActualDia6 = 1;
+  posHorizontalMonoDia6 = Math.random() < 0.5 ? 16 : 84;
+  direccionMonoDia6 = posHorizontalMonoDia6 < 50 ? 1 : -1;
+
+  monoMovilDia6?.classList.remove('encajado');
+  renderizarMonoHorizontalDia6();
+  estadoJuegoDia6.textContent = `Ronda 1/${TOTAL_RONDAS_DIA_6} · Haz clic o toca cuando el moño pase por su oreja izquierda.`;
+  alternarModal(modalJuegoDia6, true);
+  iniciarMovimientoMonoDia6();
+}
+
+function cerrarJuegoDia6(limpiar = true) {
+  clearTimeout(timerDia6);
+  clearTimeout(timerReintentoDia6);
+  detenerAnimacionMonoDia6();
+  alternarModal(modalJuegoDia6, false);
+  if (limpiar) tarjetaDia6Pendiente = null;
+}
+
+escenaJuegoDia6?.addEventListener('click', intentarDetenerMonoDia6);
+escenaJuegoDia6?.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    intentarDetenerMonoDia6();
+  }
+});
+btnDetenerMonoDia6?.addEventListener('click', intentarDetenerMonoDia6);
+
+document.getElementById('cerrar-juego-dia-6')?.addEventListener('click', () => cerrarJuegoDia6(true));
+modalJuegoDia6?.addEventListener('click', (e) => { if (e.target === modalJuegoDia6) cerrarJuegoDia6(true); });
+
+// Día 8: carta modal
 const modalCarta = document.getElementById('modal-carta');
-const btnCerrarCarta = document.getElementById('cerrar-carta');
-const tituloCarta = document.getElementById('titulo-carta');
-const imagenCarta = document.getElementById('imagen-carta');
 const audioCarta8 = document.getElementById('audio-carta-8');
-const cuerpoCarta = document.getElementById('cuerpo-carta');
 
 function abrirCartaDia8() {
-  if (!modalCarta) return;
-  tituloCarta.textContent = cartaDia8.titulo;
-  imagenCarta.src = cartaDia8.imagen;
-  imagenCarta.alt = cartaDia8.alt;
+  document.getElementById('titulo-carta').textContent = cartaDia8.titulo;
+  const img = document.getElementById('imagen-carta');
+  img.src = cartaDia8.imagen;
+  img.alt = cartaDia8.alt;
 
-  cuerpoCarta.innerHTML = "";
-  cartaDia8.parrafos.forEach((texto) => {
-    const p = document.createElement('p');
-    p.textContent = texto;
-    cuerpoCarta.appendChild(p);
-  });
+  const cuerpo = document.getElementById('cuerpo-carta');
+  cuerpo.innerHTML = cartaDia8.parrafos.map((p) => `<p>${p}</p>`).join("");
 
-  modalCarta.classList.add('abierta');
-  modalCarta.setAttribute('aria-hidden', 'false');
-
+  alternarModal(modalCarta, true);
   if (audioCarta8 && cartaDia8.audio) {
-    if (audioCarta8.getAttribute('src') !== cartaDia8.audio) {
-      audioCarta8.src = cartaDia8.audio;
-    }
+    if (audioCarta8.getAttribute('src') !== cartaDia8.audio) audioCarta8.src = cartaDia8.audio;
     audioCarta8.volume = 0.2;
     audioCarta8.currentTime = 0;
     audioCarta8.play().catch(() => {});
@@ -518,216 +509,161 @@ function abrirCartaDia8() {
 }
 
 function cerrarCartaDia8() {
-  if (!modalCarta) return;
-  modalCarta.classList.remove('abierta');
-  modalCarta.setAttribute('aria-hidden', 'true');
-
+  alternarModal(modalCarta, false);
   if (audioCarta8) {
     audioCarta8.pause();
     audioCarta8.currentTime = 0;
   }
 }
 
-if (btnCerrarCarta) {
-  btnCerrarCarta.addEventListener('click', cerrarCartaDia8);
-}
-
-if (modalCarta) {
-  modalCarta.addEventListener('click', (e) => {
-    if (e.target === modalCarta) {
-      cerrarCartaDia8();
-    }
-  });
-}
+document.getElementById('cerrar-carta')?.addEventListener('click', cerrarCartaDia8);
+modalCarta?.addEventListener('click', (e) => { if (e.target === modalCarta) cerrarCartaDia8(); });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (modalDia4 && modalDia4.classList.contains('abierta')) {
-      cerrarModalDia4();
-    }
-    if (modalJuegoDia5 && modalJuegoDia5.classList.contains('abierta')) {
-      cerrarJuegoDia5(true);
-    }
-    if (modalCarta && modalCarta.classList.contains('abierta')) {
-      cerrarCartaDia8();
-    }
-  }
+  if (e.key !== 'Escape') return;
+  if (modalDia4?.classList.contains('abierta')) cerrarModalDia4();
+  if (modalJuegoDia5?.classList.contains('abierta')) cerrarJuegoDia5(true);
+  if (modalJuegoDia6?.classList.contains('abierta')) cerrarJuegoDia6(true);
+  if (modalCarta?.classList.contains('abierta')) cerrarCartaDia8();
 });
 
-function puedeAbrirTarjeta(diaTarjeta) {
+// Disponibilidad y tarjetas
+function puedeAbrirTarjeta(dia) {
   const hoy = new Date();
-  const anioActual = hoy.getFullYear(); // Cambiado a 2027 para pruebas; cámbialo a hoy.getFullYear() al terminar
-  const mesActual = hoy.getMonth(); // 11 = diciembre, 0 = enero
-  const diaActual = hoy.getDate();   // 1 a 31
-
-  // Después de diciembre de 2026 (enero 2027 en adelante): todas disponibles
-  if (anioActual > 2026) {
-    return true;
-  }
-
-  // En diciembre de 2026: desbloquea el día actual y los días anteriores
-  if (anioActual === 2026 && mesActual === 11) {
-    return diaActual >= diaTarjeta;
-  }
-
-  // Antes de diciembre de 2026: bloqueadas
+  const anio = hoy.getFullYear(); // Cámbialo a hoy.getFullYear() al terminar pruebas
+  if (anio > 2026) return true;
+  if (anio === 2026 && hoy.getMonth() === 11) return hoy.getDate() >= dia;
   return false;
 }
 
-function crearTarjetaRellenoSnoopy(indiceGif) {
-  const gifData = GIFS_SNOOPY_RELLENO[indiceGif] || GIFS_SNOOPY_RELLENO[0];
-  const relleno = document.createElement('div');
-  relleno.classList.add('tarjeta', 'tarjeta-relleno-snoopy');
-  relleno.setAttribute('aria-hidden', 'true');
-  relleno.innerHTML = `
-    <div class="tarjeta-relleno-inner">
-      <img src="${gifData.src}" alt="${gifData.alt}" class="gif-relleno-snoopy">
-    </div>
-  `;
-  return relleno;
+function crearRellenoSnoopy(indice) {
+  const gif = GIFS_SNOOPY[indice] || GIFS_SNOOPY[0];
+  const div = document.createElement('div');
+  div.className = 'tarjeta tarjeta-relleno-snoopy';
+  div.setAttribute('aria-hidden', 'true');
+  div.innerHTML = `<div class="tarjeta-relleno-inner"><img src="${gif.src}" alt="${gif.alt}" class="gif-relleno-snoopy"></div>`;
+  return div;
 }
 
 frases.forEach((frase, index) => {
-  const diaTarjeta = index + 1;
+  const dia = index + 1;
+  const esPremio = DIAS_PREMIO.includes(dia);
+  const { emoji, texto } = separarEmojiYTexto(frase);
   const tarjeta = document.createElement('div');
-  tarjeta.classList.add('tarjeta');
+  tarjeta.className = 'tarjeta';
+  if ([3, 5, 6, 8, 24].includes(dia)) tarjeta.classList.add(`tarjeta-dia-${dia}`);
+  if (esPremio) tarjeta.classList.add('tarjeta-premio');
 
-  if (diaTarjeta === 3) {
-    tarjeta.classList.add('tarjeta-dia-3');
-  }
+  const disponible = puedeAbrirTarjeta(dia);
+  if (!disponible) tarjeta.classList.add('bloqueada');
 
-  if (diaTarjeta === 5) {
-    tarjeta.classList.add('tarjeta-dia-5');
-  }
+  const extraDia5 = (dia === 5 && dia5Config.audio)
+    ? `<audio src="${dia5Config.audio}" preload="none" controls class="audio-dia-5" onclick="event.stopPropagation()"></audio>`
+    : "";
 
-  if (diaTarjeta === 8) {
-    tarjeta.classList.add('tarjeta-dia-8');
-  }
+  const extraDia24 = dia === 24
+    ? `<audio src="${dia24Config.audio}" preload="none" class="audio-dia-24"></audio>`
+    : "";
 
-  if (diaTarjeta === 24) {
-    tarjeta.classList.add('tarjeta-dia-24');
-  }
-
-  const disponible = puedeAbrirTarjeta(diaTarjeta);
-  if (!disponible) {
-    tarjeta.classList.add('bloqueada');
-  }
-
-  let botonCupon = "";
-  if (diasConCupon[diaTarjeta]) {
-    const mensajeCodificado = encodeURIComponent(diasConCupon[diaTarjeta]);
-    const urlWhatsApp = `https://wa.me/${TU_NUMERO}?text=${mensajeCodificado}`;
-    botonCupon = `
-      <a href="${urlWhatsApp}" target="_blank" rel="noopener noreferrer" class="btn-cupon" onclick="event.stopPropagation()">
-        🎟️ Canjear cupón
-      </a>
-    `;
-  }
-
-  let extraDia5 = "";
-  if (diaTarjeta === 5 && dia5Config.audio) {
-    extraDia5 = `
-      <audio src="${dia5Config.audio}" preload="none" controls class="audio-dia-5" onclick="event.stopPropagation()"></audio>
-    `;
-  }
-
-  let extraDia24 = "";
-  if (diaTarjeta === 24) {
-    extraDia24 = `
-      <audio src="${dia24Config.audio}" preload="none" class="audio-dia-24"></audio>
-    `;
-  }
-
-  const imagenAsomadaDia5 = diaTarjeta === 5
+  const asomadaDia5 = dia === 5
     ? `<img src="${dia5Config.imagen}" alt="${dia5Config.alt}" class="imagen-asomada-dia-5" aria-hidden="true">`
     : "";
 
+  const emojiFondo = emoji
+    ? `<span class="emoji-fondo-tarjeta" aria-hidden="true">${emoji}</span>`
+    : "";
+
   tarjeta.innerHTML = `
-    ${imagenAsomadaDia5}
+    ${asomadaDia5}
     <div class="tarjeta-inner">
       <div class="tarjeta-frente">
-        <span>${diaTarjeta}</span>
+        <span>${dia}</span>
         ${!disponible ? '<small class="candado">🔒</small>' : ''}
       </div>
       <div class="tarjeta-reverso">
-        <p>${frase}</p>
+        ${emojiFondo}
+        <p>${texto}</p>
         ${extraDia5}
         ${extraDia24}
-        ${botonCupon}
       </div>
     </div>
   `;
 
   tarjeta.addEventListener('click', () => {
-    if (!puedeAbrirTarjeta(diaTarjeta)) {
+    if (!puedeAbrirTarjeta(dia)) {
       tarjeta.classList.remove('sacudir');
       void tarjeta.offsetWidth;
       tarjeta.classList.add('sacudir');
       return;
     }
 
-    if (diaTarjeta === 4) {
-      abrirModalDia4();
-      return;
-    }
-
-    if (diaTarjeta === 5) {
-      if (!tarjeta.classList.contains('volteada')) {
-        abrirJuegoDia5(tarjeta);
-        return;
-      }
-      tarjeta.classList.remove('volteada');
-      detenerAudioDia5(tarjeta);
-      return;
-    }
-
-    if (diaTarjeta === 8) {
-      abrirCartaDia8();
-      return;
-    }
-
-    tarjeta.classList.toggle('volteada');
-
-    if (diaTarjeta === 24) {
-      const audio24 = tarjeta.querySelector('.audio-dia-24');
-      const gifExistente = document.getElementById('gif-santa-pantalla');
-      if (gifExistente) {
-        gifExistente.remove();
-      }
-
+    if (esPremio) {
       if (tarjeta.classList.contains('volteada')) {
-        const gifSanta = document.createElement('img');
-        gifSanta.id = 'gif-santa-pantalla';
-        gifSanta.src = dia24Config.gif;
-        gifSanta.alt = dia24Config.alt;
-        gifSanta.className = 'gif-dia-24';
-        document.body.appendChild(gifSanta);
-
-        setTimeout(() => {
-          gifSanta.remove();
-        }, 3500);
-
-        if (audio24) {
-          audio24.volume = 0.5;
-          audio24.currentTime = 0;
-          audio24.play().catch(() => {});
-        }
-      } else if (audio24) {
-        audio24.pause();
-        audio24.currentTime = 0;
+        cerrarTodasLasTarjetas();
+      } else {
+        cerrarTodasLasTarjetas();
+        DIAS_PREMIO.forEach((dPremio) => {
+          if (puedeAbrirTarjeta(dPremio)) {
+            tarjetasPorDia.get(dPremio)?.classList.add('volteada');
+          }
+        });
       }
+      return;
+    }
+
+    if (dia === 4) {
+      cerrarTodasLasTarjetas();
+      return abrirModalDia4();
+    }
+
+    if (dia === 8) {
+      cerrarTodasLasTarjetas();
+      return abrirCartaDia8();
+    }
+
+    if (dia === 5) {
+      if (!tarjeta.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        return abrirJuegoDia5(tarjeta);
+      }
+      cerrarTodasLasTarjetas();
+      return;
+    }
+
+    if (dia === 6) {
+      if (!tarjeta.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        return abrirJuegoDia6(tarjeta);
+      }
+      cerrarTodasLasTarjetas();
+      return;
+    }
+
+    if (tarjeta.classList.contains('volteada')) {
+      cerrarTodasLasTarjetas();
+      return;
+    }
+
+    cerrarTodasLasTarjetas();
+    tarjeta.classList.add('volteada');
+
+    if (dia === 24) {
+      const audio24 = tarjeta.querySelector('.audio-dia-24');
+      const gifSanta = document.createElement('img');
+      gifSanta.id = 'gif-santa-pantalla';
+      gifSanta.src = dia24Config.gif;
+      gifSanta.alt = dia24Config.alt;
+      gifSanta.className = 'gif-dia-24';
+      document.body.appendChild(gifSanta);
+      setTimeout(() => gifSanta.remove(), 3500);
+      controlarAudio(audio24, true, 0.5);
     }
   });
 
+  tarjetasPorDia.set(dia, tarjeta);
   contenedor.appendChild(tarjeta);
-
-  if (diaTarjeta === 7) {
-    contenedor.appendChild(crearTarjetaRellenoSnoopy(0));
-  }
-
-  if (diaTarjeta === 23) {
-    contenedor.appendChild(crearTarjetaRellenoSnoopy(1));
-  }
+  if (dia === 7) contenedor.appendChild(crearRellenoSnoopy(0));
+  if (dia === 23) contenedor.appendChild(crearRellenoSnoopy(1));
 });
 
-contenedor.appendChild(crearTarjetaRellenoSnoopy(2));
+contenedor.appendChild(crearRellenoSnoopy(2));
