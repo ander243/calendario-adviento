@@ -138,8 +138,8 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(2.6rem, 6vw, 3.6rem);
-  opacity: 0.16;
+  font-size: clamp(3.4rem, 8vw, 4.8rem);
+  opacity: 0.22;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -583,6 +583,7 @@ h1 {
   .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 { aspect-ratio: 16 / 10; }
   .tarjeta-relleno-snoopy { display: block; aspect-ratio: 4 / 4.5; }
   .tarjeta-reverso { font-size: 0.86rem; padding: 0.6rem; }
+  .emoji-fondo-tarjeta { font-size: clamp(4.2rem, 22vw, 5.6rem); opacity: 0.25; }
   .tarjeta.tarjeta-premio.volteada .tarjeta-reverso { padding-top: 1.75rem; }
 }
 

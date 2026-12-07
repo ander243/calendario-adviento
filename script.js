@@ -66,7 +66,7 @@ const frases = [
   "✨ Tienes una vibra increíble y una sonrisa que me hace feliz.",
   "🎅 ¡Feliz Nochebuena! Te tengo un obsequio, no puedo esperar para dartelo.",
   "🎄 ¡Feliz Navidad! Te mando el abrazo más fuerte del mundo.",
-  "🎟️ Vale para ir de shopping.",
+  "🛍️ Vale para ir de shopping.",
   "💫 Lo mejor de tu historia apenas está comenzando.",
   "💖 Cada momento que paso contigo suma recuerdos que guardo con muchísimo cariño.",
   "🎁 El mejor regalo de este año fue los momentos que comparti contigo.",
