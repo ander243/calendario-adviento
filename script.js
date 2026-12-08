@@ -27,21 +27,26 @@ const dia24Config = {
 };
 
 const cartaDia8 = {
-  titulo: "Para ti, Calabaza. 💌",
-  imagen: "carta-dia-8.jpg",
-  alt: "Imagen especial para el día 8",
+  titulo: "Para ti, Calabaza.",
+  imagenes: [
+    { src: "carta-dia-8.jpg", alt: "Recuerdo 1 para el Día 8" },
+    { src: "carta-dia-8-2.jpg", alt: "Recuerdo 2 para el Día 8" },
+    { src: "carta-dia-8-3.jpg", alt: "Recuerdo 3 para el Día 8" },
+    { src: "carta-dia-8-4.jpg", alt: "Recuerdo 4 para el Día 8" }
+  ],
+  intervaloCrossfadeMs: 4200,
   audio: "cancion-dia-8.mp3",
   parrafos: [
     "Sabes amiga hoy es un día muy especial, al menos para mí, porque hoy hace 1 año conocí a la personita que sin saberlo tomaría gran importancia en mi vida.",
     "Y es que como iba a saber que esa chica que se suponía sería una compañera más o si acaso solo una amiga del trabajo llegaría a ser alguien de quien no quiero alejarme jamás, alguien con quien adoro pasar el tiempo, alguien por quien me preocupo genuinamente y que me importa incluso más que mí mismo.",
     "Tienes una personalidad increíble porque apenas llegaste encajaste perfectamente y en muy poco tiempo te hiciste de un gran especio en mi corazón. Desde que llegaste era cómo si siempre hubieras estado, me acostumbre tanto a ti que hoy no me imagino estando sin ti.",
-    "Gracias por cada risa, por acompañarme en días buenos y no tan buenos, y por hacer que el trabajo fuera más sencillo mientras estabas conmigo. Espero de todo corazón tenerte siempre conmigo y seguir compartiendo tan buenos momentos, te quiero.",
+    "Gracias por cada risa, por acompañarme en días buenos y no tan buenos, y por hacer que el trabajo fuera más sencillo mientras estabas conmigo. Espero de todo corazón tenerte siempre conmigo y seguir compartiendo tan buenos momentos, te quiero mucho.",
     "Feliz aniversario de nuestra amistad!!!"
   ]
 };
 
 const frases = [
-  "🎄 Calabaza gracias por existir y hacer mis días mucho más felices.",
+  "🎄 Calabaza. gracias por existir y hacer mis días mucho más felices.",
   "🍔 Vale por un combo de burger king con juguete de Snoopy",
   "✨ Tienes una luz única que alegra cualquier lugar al que llegas.",
   "💖 Hoy y siempre te prefiero 1000 veces frente a cualquier otra persona; eres mi elección favorita.",
@@ -55,7 +60,7 @@ const frases = [
   "🌻 Eres una persona auténtica y simplemente irreemplazable.",
   "🍣 Vale para invitarte a comer sushi.",
   "⭐ Hoy es un gran día para sonreír y disfrutar lo que haces.",
-  "🎃 Calabaza eres la unica a la que puedo llamar mi mejor amiga, te quiero mucho.",
+  "🎃 Calabaza. eres la unica a la que puedo llamar mi mejor amiga, te quiero mucho.",
   "⭐ Que nunca se te olvide lo valiosa e importante que eres para mí.",
   "💖 Qué suerte coincidir contigo y compartir tantas risas y buenos ratos.",
   "🌈 Gracias por estar en las buenas, en las malas y en las locuras.",
@@ -132,8 +137,79 @@ function controlarAudio(audio, reproducir, volumen = 1.0) {
   }
 }
 
-// Control de tarjetas abiertas / cerradas
+// Control de tarjetas abiertas / cerradas e indicadores de vales fuera de pantalla
 const tarjetasPorDia = new Map();
+
+const barraIndicadoresVales = (function crearBarraIndicadoresVales() {
+  const barra = document.createElement('div');
+  barra.id = 'indicadores-vales-abiertos';
+  barra.setAttribute('aria-label', 'Vales abiertos fuera de pantalla');
+  document.body.appendChild(barra);
+  return barra;
+})();
+
+function irATarjetaVale(dia) {
+  const tarjeta = tarjetasPorDia.get(dia);
+  if (!tarjeta) return;
+  tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  tarjeta.classList.remove('destacar-vale');
+  void tarjeta.offsetWidth;
+  tarjeta.classList.add('destacar-vale');
+  setTimeout(() => tarjeta.classList.remove('destacar-vale'), 950);
+}
+
+function actualizarIndicadoresVales() {
+  const altoVentana = window.innerHeight || document.documentElement.clientHeight;
+  const margenSeguro = 12;
+  const fueraDePantalla = [];
+
+  DIAS_PREMIO.forEach((dia) => {
+    const tarjeta = tarjetasPorDia.get(dia);
+    if (!tarjeta || !tarjeta.classList.contains('volteada')) return;
+
+    const rect = tarjeta.getBoundingClientRect();
+    const arribaFuera = rect.bottom < margenSeguro;
+    const abajoFuera = rect.top > altoVentana - margenSeguro;
+
+    if (arribaFuera || abajoFuera) {
+      fueraDePantalla.push({
+        dia,
+        direccion: arribaFuera ? '↑' : '↓'
+      });
+    }
+  });
+
+  if (fueraDePantalla.length === 0) {
+    barraIndicadoresVales.classList.remove('visible');
+    barraIndicadoresVales.innerHTML = "";
+    return;
+  }
+
+  barraIndicadoresVales.innerHTML = "";
+  fueraDePantalla.forEach(({ dia, direccion }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-indicador-vale';
+    btn.textContent = `🎟️ Vale Día ${dia} ${direccion}`;
+    btn.setAttribute('aria-label', `Ir al vale del Día ${dia}`);
+    btn.addEventListener('click', () => irATarjetaVale(dia));
+    barraIndicadoresVales.appendChild(btn);
+  });
+
+  barraIndicadoresVales.classList.add('visible');
+}
+
+let rafIndicadores = null;
+function programarActualizacionIndicadores() {
+  if (rafIndicadores !== null) return;
+  rafIndicadores = requestAnimationFrame(() => {
+    rafIndicadores = null;
+    actualizarIndicadoresVales();
+  });
+}
+
+window.addEventListener('scroll', programarActualizacionIndicadores, { passive: true });
+window.addEventListener('resize', programarActualizacionIndicadores, { passive: true });
 
 function detenerAudiosTarjetas() {
   contenedor.querySelectorAll('.audio-dia-5, .audio-dia-24').forEach((audio) => {
@@ -147,6 +223,7 @@ function cerrarTodasLasTarjetas() {
     t.classList.remove('volteada');
   });
   detenerAudiosTarjetas();
+  actualizarIndicadoresVales();
 }
 
 // Día 4: corazones formando "CALABAZA"
@@ -411,6 +488,7 @@ function intentarDetenerMonoDia6() {
       if (objetivo && !objetivo.classList.contains('volteada')) {
         cerrarTodasLasTarjetas();
         objetivo.classList.add('volteada');
+        actualizarIndicadoresVales();
       }
     }, 850);
   } else {
@@ -463,34 +541,201 @@ btnDetenerMonoDia6?.addEventListener('click', intentarDetenerMonoDia6);
 document.getElementById('cerrar-juego-dia-6')?.addEventListener('click', () => cerrarJuegoDia6(true));
 modalJuegoDia6?.addEventListener('click', (e) => { if (e.target === modalJuegoDia6) cerrarJuegoDia6(true); });
 
-// Día 8: carta modal
+// Día 8: transformación a sobre en el 1er clic y apertura de carta en el 2do clic
 const modalCarta = document.getElementById('modal-carta');
-const audioCarta8 = document.getElementById('audio-carta-8');
+const btnAudioCarta8 = document.getElementById('toggle-audio-carta-8');
+const galeriaCrossfadeDia8 = document.getElementById('galeria-crossfade-dia-8');
+const indicadoresFotosDia8 = document.getElementById('indicadores-fotos-dia-8');
+const audioCarta8 = cartaDia8.audio ? new Audio() : null;
+
+let indiceFotoActualDia8 = 0;
+let intervaloCrossfadeDia8 = null;
+let timerAbrirSobreDia8 = null;
+
+function obtenerTarjetaDia8() {
+  return tarjetasPorDia.get(8) || null;
+}
+
+function convertirTarjetaDia8EnSobre(tarjeta) {
+  if (!tarjeta) return;
+  const frente = tarjeta.querySelector('.tarjeta-frente');
+  if (!frente) return;
+  if (!frente.dataset.contenidoOriginal) {
+    frente.dataset.contenidoOriginal = frente.innerHTML;
+  }
+  const candadoHtml = tarjeta.classList.contains('bloqueada') ? '<small class="candado">🔒</small>' : '';
+  frente.innerHTML = `
+    <div class="sobre-dia-8">
+      <div class="solapa-sobre-dia-8" aria-hidden="true">
+        <svg viewBox="0 0 300 110" preserveAspectRatio="none">
+          <polygon points="0,0 300,0 150,96" fill="#FCF8EE" stroke="#D4B490" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <span class="sello-sobre-dia-8" aria-hidden="true">8</span>
+      <span class="etiqueta-sobre-dia-8">Abrir sobre</span>
+      ${candadoHtml}
+    </div>
+  `;
+  tarjeta.classList.add('es-sobre');
+  tarjeta.classList.remove('sobre-abierto');
+}
+
+function restaurarTarjetaDia8(tarjeta) {
+  if (!tarjeta) return;
+  clearTimeout(timerAbrirSobreDia8);
+  timerAbrirSobreDia8 = null;
+  const frente = tarjeta.querySelector('.tarjeta-frente');
+  if (frente && frente.dataset.contenidoOriginal) {
+    frente.innerHTML = frente.dataset.contenidoOriginal;
+  }
+  tarjeta.classList.remove('es-sobre', 'sobre-abierto');
+}
+
+function obtenerFotosDia8() {
+  if (Array.isArray(cartaDia8.imagenes) && cartaDia8.imagenes.length > 0) {
+    return cartaDia8.imagenes.filter((item) => item && item.src);
+  }
+  if (cartaDia8.imagen) {
+    return [{ src: cartaDia8.imagen, alt: cartaDia8.alt || "Imagen especial para el día 8" }];
+  }
+  return [];
+}
+
+function detenerCrossfadeDia8() {
+  if (intervaloCrossfadeDia8 !== null) {
+    clearInterval(intervaloCrossfadeDia8);
+    intervaloCrossfadeDia8 = null;
+  }
+}
+
+function mostrarFotoDia8(indice, reiniciarTemporizador = false) {
+  const fotos = galeriaCrossfadeDia8 ? Array.from(galeriaCrossfadeDia8.querySelectorAll('.foto-crossfade-dia-8')) : [];
+  const puntos = indicadoresFotosDia8 ? Array.from(indicadoresFotosDia8.querySelectorAll('.punto-foto-dia-8')) : [];
+  if (fotos.length === 0) return;
+
+  indiceFotoActualDia8 = ((indice % fotos.length) + fotos.length) % fotos.length;
+
+  fotos.forEach((img, idx) => {
+    img.classList.toggle('activa', idx === indiceFotoActualDia8);
+  });
+
+  puntos.forEach((punto, idx) => {
+    const activa = idx === indiceFotoActualDia8;
+    punto.classList.toggle('activo', activa);
+    punto.setAttribute('aria-selected', String(activa));
+  });
+
+  if (reiniciarTemporizador) {
+    iniciarCrossfadeDia8();
+  }
+}
+
+function iniciarCrossfadeDia8() {
+  detenerCrossfadeDia8();
+  const fotos = galeriaCrossfadeDia8 ? galeriaCrossfadeDia8.querySelectorAll('.foto-crossfade-dia-8') : [];
+  if (fotos.length <= 1) return;
+
+  const ms = cartaDia8.intervaloCrossfadeMs || 4200;
+  intervaloCrossfadeDia8 = setInterval(() => {
+    mostrarFotoDia8(indiceFotoActualDia8 + 1, false);
+  }, ms);
+}
+
+function construirGaleriaDia8() {
+  const cabeceraFoto = modalCarta?.querySelector('.cabecera-foto-carta');
+  if (!galeriaCrossfadeDia8 || !indicadoresFotosDia8) return;
+
+  const fotos = obtenerFotosDia8();
+  galeriaCrossfadeDia8.innerHTML = "";
+  indicadoresFotosDia8.innerHTML = "";
+
+  if (fotos.length === 0) {
+    if (cabeceraFoto) cabeceraFoto.style.display = "none";
+    return;
+  }
+
+  if (cabeceraFoto) cabeceraFoto.style.display = "";
+
+  fotos.forEach((foto, idx) => {
+    const img = document.createElement('img');
+    img.src = foto.src;
+    img.alt = foto.alt || `Recuerdo ${idx + 1} del Día 8`;
+    img.className = `foto-crossfade-dia-8${idx === 0 ? ' activa' : ''}`;
+    galeriaCrossfadeDia8.appendChild(img);
+
+    const punto = document.createElement('button');
+    punto.type = 'button';
+    punto.className = `punto-foto-dia-8${idx === 0 ? ' activo' : ''}`;
+    punto.setAttribute('role', 'tab');
+    punto.setAttribute('aria-label', `Ver foto ${idx + 1} de ${fotos.length}`);
+    punto.setAttribute('aria-selected', String(idx === 0));
+    punto.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mostrarFotoDia8(idx, true);
+    });
+    indicadoresFotosDia8.appendChild(punto);
+  });
+
+  indiceFotoActualDia8 = 0;
+}
+
+function sincronizarBotonAudioCarta8() {
+  if (!btnAudioCarta8) return;
+  const pausado = !audioCarta8 || audioCarta8.paused;
+  btnAudioCarta8.textContent = pausado ? "▶" : "⏸";
+  btnAudioCarta8.setAttribute("aria-label", pausado ? "Continuar música" : "Pausar música");
+  btnAudioCarta8.setAttribute("aria-pressed", String(pausado));
+}
+
+if (audioCarta8) {
+  audioCarta8.preload = 'none';
+  audioCarta8.addEventListener('play', sincronizarBotonAudioCarta8);
+  audioCarta8.addEventListener('pause', sincronizarBotonAudioCarta8);
+  audioCarta8.addEventListener('ended', sincronizarBotonAudioCarta8);
+}
+
+btnAudioCarta8?.addEventListener('click', () => {
+  if (!audioCarta8 || !cartaDia8.audio) return;
+  if (!audioCarta8.getAttribute('src')) {
+    audioCarta8.src = cartaDia8.audio;
+    audioCarta8.volume = 0.2;
+  }
+  if (audioCarta8.paused) {
+    audioCarta8.play().catch(() => {});
+  } else {
+    audioCarta8.pause();
+  }
+  sincronizarBotonAudioCarta8();
+});
 
 function abrirCartaDia8() {
   document.getElementById('titulo-carta').textContent = cartaDia8.titulo;
-  const img = document.getElementById('imagen-carta');
-  img.src = cartaDia8.imagen;
-  img.alt = cartaDia8.alt;
+  construirGaleriaDia8();
 
   const cuerpo = document.getElementById('cuerpo-carta');
   cuerpo.innerHTML = cartaDia8.parrafos.map((p) => `<p>${p}</p>`).join("");
 
   alternarModal(modalCarta, true);
+  mostrarFotoDia8(0, true);
+
   if (audioCarta8 && cartaDia8.audio) {
     if (audioCarta8.getAttribute('src') !== cartaDia8.audio) audioCarta8.src = cartaDia8.audio;
     audioCarta8.volume = 0.2;
     audioCarta8.currentTime = 0;
     audioCarta8.play().catch(() => {});
   }
+  sincronizarBotonAudioCarta8();
 }
 
 function cerrarCartaDia8() {
+  detenerCrossfadeDia8();
   alternarModal(modalCarta, false);
+  restaurarTarjetaDia8(obtenerTarjetaDia8());
   if (audioCarta8) {
     audioCarta8.pause();
     audioCarta8.currentTime = 0;
   }
+  sincronizarBotonAudioCarta8();
 }
 
 document.getElementById('cerrar-carta')?.addEventListener('click', cerrarCartaDia8);
@@ -584,6 +829,7 @@ frases.forEach((frase, index) => {
             tarjetasPorDia.get(dPremio)?.classList.add('volteada');
           }
         });
+        programarActualizacionIndicadores();
       }
       return;
     }
@@ -594,8 +840,18 @@ frases.forEach((frase, index) => {
     }
 
     if (dia === 8) {
-      cerrarTodasLasTarjetas();
-      return abrirCartaDia8();
+      if (!tarjeta.classList.contains('es-sobre')) {
+        cerrarTodasLasTarjetas();
+        convertirTarjetaDia8EnSobre(tarjeta);
+        return;
+      }
+      if (tarjeta.classList.contains('sobre-abierto')) return;
+      tarjeta.classList.add('sobre-abierto');
+      clearTimeout(timerAbrirSobreDia8);
+      timerAbrirSobreDia8 = setTimeout(() => {
+        abrirCartaDia8();
+      }, 240);
+      return;
     }
 
     if (dia === 5) {
