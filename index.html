@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendario de Adviento · Para Calabaza</title>
+  <title>Calendario de Diciembre</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Calendario de Adviento</h1>
-  <p class="subtitulo">Un detalle diario para acompañar tu diciembre, Calabaza.</p>
+  <h1>Calendario de Diciembre</h1>
+  <p class="subtitulo">Un detalle para cada día del mes</p>
 
-  <main class="contenedor" aria-label="Tarjetas del calendario de adviento"></main>
+  <main class="contenedor" aria-label="Tarjetas del calendario"></main>
 
-  <!-- Modal Día 4 · Elección #1 -->
+  <!-- Modal Día 4 -->
   <div id="modal-dia-4" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-dia-4">
     <div class="hoja-carta hoja-carta-dia-4">
-      <button type="button" id="cerrar-dia-4" class="cerrar-carta cerrar-dia-4" aria-label="Cerrar tarjeta del Día 4">✕</button>
+      <button type="button" id="cerrar-dia-4" class="cerrar-carta cerrar-dia-4" aria-label="Cerrar ventana del Día 4">✕</button>
       <span id="badge-modal-dia-4" class="badge-dia-4"></span>
       <h2 id="titulo-dia-4"></h2>
       <p id="frase-modal-dia-4" class="frase-modal-dia-4"></p>
@@ -23,77 +23,83 @@
     </div>
   </div>
 
-  <!-- Modal minijuego Día 5 · Turbo Desafío -->
+  <!-- Modal Minijuego Día 5 -->
   <div id="modal-juego-dia-5" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-5">
     <div class="hoja-carta hoja-juego-dia-5">
       <button type="button" id="cerrar-juego-dia-5" class="cerrar-carta cerrar-juego-dia-5" aria-label="Cerrar minijuego del Día 5">✕</button>
       <span id="badge-juego-dia-5" class="badge-dia-5"></span>
-      <h2 id="titulo-juego-dia-5">Encuentra la bola dorada</h2>
+      <h2 id="titulo-juego-dia-5">Encuentra la Bola Dorada</h2>
       <p id="estado-juego-dia-5" class="estado-juego-dia-5"></p>
       <div id="tablero-juego-dia-5" class="tablero-juego-dia-5"></div>
     </div>
   </div>
 
-  <!-- Modal minijuego Día 6 · Alinear el moño de Hello Kitty -->
+  <!-- Modal Minijuego Día 6 -->
   <div id="modal-juego-dia-6" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-6">
     <div class="hoja-carta hoja-juego-dia-6">
       <button type="button" id="cerrar-juego-dia-6" class="cerrar-carta cerrar-juego-dia-6" aria-label="Cerrar minijuego del Día 6">✕</button>
-      <span class="badge-dia-6">🎀 DESAFÍO HELLO KITTY</span>
-      <h2 id="titulo-juego-dia-6">Alinea el moño de Hello Kitty</h2>
-      <p id="estado-juego-dia-6" class="estado-juego-dia-6">Haz clic o toca cuando el moño pase por su oreja izquierda.</p>
+      <span class="badge-dia-6">🎀 PRECISIÓN · DÍA 6</span>
+      <h2 id="titulo-juego-dia-6">Alinea el Moño</h2>
+      <p id="estado-juego-dia-6" class="estado-juego-dia-6"></p>
 
-      <div id="escena-juego-dia-6" class="escena-juego-dia-6" role="button" tabindex="0" aria-label="Detener el moño en su lugar">
+      <div id="escena-juego-dia-6" class="escena-juego-dia-6" role="button" tabindex="0" aria-label="Detener el moño en movimiento">
         <svg class="svg-kitty-dia-6" viewBox="0 0 240 190" aria-hidden="true">
-          <path d="M52 76 L38 22 L92 48 Z" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" stroke-linejoin="round" />
-          <path d="M188 76 L202 22 L148 48 Z" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" stroke-linejoin="round" />
-          <ellipse cx="120" cy="112" rx="84" ry="64" fill="#FFFFFF" stroke="#2D1B24" stroke-width="4.5" />
-          <ellipse cx="86" cy="114" rx="6.5" ry="9.5" fill="#2D1B24" />
-          <ellipse cx="154" cy="114" rx="6.5" ry="9.5" fill="#2D1B24" />
-          <ellipse cx="120" cy="128" rx="9" ry="6" fill="#FFD43B" stroke="#2D1B24" stroke-width="3.5" />
-          <line x1="22" y1="98" x2="54" y2="104" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <line x1="18" y1="116" x2="52" y2="117" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <line x1="24" y1="134" x2="56" y2="129" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <line x1="218" y1="98" x2="186" y2="104" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <line x1="222" y1="116" x2="188" y2="117" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <line x1="216" y1="134" x2="184" y2="129" stroke="#2D1B24" stroke-width="4" stroke-linecap="round" />
-          <g transform="translate(174, 48) rotate(24)">
-            <ellipse cx="-16" cy="0" rx="14" ry="11" fill="rgba(255, 92, 147, 0.14)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="5 4" />
-            <ellipse cx="16" cy="0" rx="14" ry="11" fill="rgba(255, 92, 147, 0.14)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="5 4" />
-            <circle cx="0" cy="0" r="8" fill="rgba(255, 92, 147, 0.2)" stroke="#FF5C93" stroke-width="2.5" stroke-dasharray="4 3" />
-          </g>
+          <circle cx="120" cy="108" r="58" fill="#FFFDF9" stroke="#6B1134" stroke-width="3" />
+          <polygon points="72,66 64,34 98,54" fill="#FFFDF9" stroke="#6B1134" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="168,66 176,34 142,54" fill="#FFFDF9" stroke="#6B1134" stroke-width="3" stroke-linejoin="round" />
+          <ellipse cx="96" cy="112" rx="5.5" ry="7.5" fill="#6B1134" />
+          <ellipse cx="144" cy="112" rx="5.5" ry="7.5" fill="#6B1134" />
+          <ellipse cx="120" cy="122" rx="7" ry="5" fill="#FF75A8" />
+          <line x1="54" y1="104" x2="80" y2="108" stroke="#6B1134" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="52" y1="118" x2="80" y2="118" stroke="#6B1134" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="160" y1="108" x2="186" y2="104" stroke="#6B1134" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="160" y1="118" x2="188" y2="118" stroke="#6B1134" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="174" cy="48.5" r="14" fill="none" stroke="#FF4785" stroke-width="2.2" stroke-dasharray="4 3" />
         </svg>
 
-        <svg id="mono-movil-dia-6" class="mono-movil-dia-6" viewBox="0 0 96 56" aria-hidden="true">
-          <ellipse cx="26" cy="28" rx="20" ry="16" fill="#FF5C93" stroke="#2D1B24" stroke-width="4" />
-          <ellipse cx="70" cy="28" rx="20" ry="16" fill="#FF5C93" stroke="#2D1B24" stroke-width="4" />
-          <circle cx="24" cy="28" r="6" fill="#FF8EB8" stroke="#2D1B24" stroke-width="3" />
-          <circle cx="72" cy="28" r="6" fill="#FF8EB8" stroke="#2D1B24" stroke-width="3" />
-          <circle cx="48" cy="28" r="11" fill="#FF4785" stroke="#2D1B24" stroke-width="4" />
+        <svg id="mono-movil-dia-6" class="mono-movil-dia-6" viewBox="0 0 80 56" aria-hidden="true">
+          <circle cx="40" cy="28" r="8" fill="#FF4785" stroke="#6B1134" stroke-width="2.5" />
+          <path d="M32 28 C16 10, 6 16, 10 28 C6 40, 16 46, 32 28 Z" fill="#FF75A8" stroke="#6B1134" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M48 28 C64 10, 74 16, 70 28 C74 40, 64 46, 48 28 Z" fill="#FF75A8" stroke="#6B1134" stroke-width="2.5" stroke-linejoin="round" />
         </svg>
       </div>
 
       <div class="controles-juego-dia-6">
-        <button type="button" id="btn-detener-mono-dia-6" class="btn-detener-mono-dia-6">🎀 Detener moño</button>
+        <button type="button" id="btn-detener-mono-dia-6" class="btn-detener-mono-dia-6">Detener moño</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal carta Día 8 -->
+  <!-- Modal Carta Día 8 -->
   <div id="modal-carta" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-carta">
     <div class="hoja-carta hoja-carta-dia-8">
-      <div class="cabecera-foto-carta">
-        <div id="galeria-crossfade-dia-8" class="galeria-crossfade-dia-8" aria-live="polite"></div>
-        <div class="degradado-foto" aria-hidden="true"></div>
-        <span class="badge-carta-dia-8">DÍA 8 • 1 AÑO JUNTOS</span>
-        <div id="indicadores-fotos-dia-8" class="indicadores-fotos-dia-8" role="tablist" aria-label="Fotos de la carta del Día 8"></div>
-      </div>
       <button type="button" id="toggle-audio-carta-8" class="btn-audio-esquina-8" aria-label="Pausar música" aria-pressed="false">⏸</button>
       <button type="button" id="cerrar-carta" class="cerrar-carta" aria-label="Cerrar carta del Día 8">✕</button>
+
+      <div class="cabecera-foto-carta">
+        <div id="galeria-crossfade-dia-8" class="galeria-crossfade-dia-8"></div>
+        <div class="degradado-foto"></div>
+        <span class="badge-carta-dia-8">💌 Día 8 · Carta especial</span>
+        <div id="indicadores-fotos-dia-8" class="indicadores-fotos-dia-8" role="tablist" aria-label="Selector de fotos"></div>
+      </div>
 
       <div class="contenido-carta-dia-8">
         <h2 id="titulo-carta"></h2>
         <div id="cuerpo-carta" class="cuerpo-carta"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Minijuego Día 10 · Cortina de Globos -->
+  <div id="modal-juego-dia-10" class="modal-carta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-juego-dia-10">
+    <div class="hoja-carta hoja-juego-dia-10">
+      <button type="button" id="cerrar-juego-dia-10" class="cerrar-carta cerrar-juego-dia-10" aria-label="Cerrar minijuego del Día 10">✕</button>
+      <span id="badge-juego-dia-10" class="badge-dia-10">🎈 CORTINA DE GLOBOS · RONDA 1/2</span>
+      <h2 id="titulo-juego-dia-10">Revienta los Globos Indicados</h2>
+      <p id="consigna-juego-dia-10" class="consigna-juego-dia-10"></p>
+      <p id="estado-juego-dia-10" class="estado-juego-dia-10"></p>
+
+      <div id="escena-juego-dia-10" class="escena-juego-dia-10" aria-label="Cortina de globos ascendente"></div>
     </div>
   </div>
 

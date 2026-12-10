@@ -520,6 +520,120 @@ h1 {
   100% { transform: translate(0, -10px) scale(0.88) rotate(4deg); opacity: 0; }
 }
 
+/* Día 10 · Estilo al abrir y Minijuego Cortina de Globos */
+.tarjeta.tarjeta-dia-10.volteada .tarjeta-reverso {
+  background: linear-gradient(155deg, #FFFDF7 0%, #FFE8EE 55%, #FFD1DC 100%);
+  color: #6E182C;
+  border: 2px solid #D94862;
+  box-shadow: 0 0 16px rgba(217, 72, 98, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.hoja-juego-dia-10 {
+  background: linear-gradient(165deg, #FFFDF7 0%, #FFE8EE 55%, #FFD6E2 100%);
+  color: #5C162E;
+  border: 3px solid #E05780;
+  text-align: center;
+  max-width: 440px;
+}
+
+.cerrar-juego-dia-10 {
+  background-color: #D9386A;
+  color: #FFFDF7;
+}
+
+.cerrar-juego-dia-10:hover {
+  background-color: #A8224C;
+}
+
+.badge-dia-10 {
+  display: inline-block;
+  background: linear-gradient(135deg, #FF7597 0%, #D9386A 100%);
+  color: #FFFDF7;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.hoja-juego-dia-10 h2 {
+  color: #8F1D42;
+  margin: 0.6rem 0 0.35rem;
+  padding-right: 0;
+}
+
+.consigna-juego-dia-10 {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #6E1432;
+  background-color: rgba(255, 255, 255, 0.75);
+  border: 1.5px dashed #E05780;
+  border-radius: 12px;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.estado-juego-dia-10 {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #8F1D42;
+  min-height: 2.2em;
+  margin-bottom: 0.75rem;
+}
+
+.escena-juego-dia-10 {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  border-radius: 16px;
+  background: linear-gradient(to top, rgba(255, 242, 160, 0.45) 0%, rgba(255, 255, 255, 0.65) 100%);
+  border: 2px solid rgba(217, 56, 106, 0.35);
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.globo-cortina-10 {
+  position: absolute;
+  bottom: -64px;
+  width: 48px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid rgba(60, 15, 28, 0.35);
+  border-radius: 50% 50% 46% 46% / 55% 55% 42% 42%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  cursor: pointer;
+  box-shadow: inset -5px -6px 10px rgba(0, 0, 0, 0.14), 0 4px 10px rgba(0, 0, 0, 0.18);
+  transform: translateX(-50%);
+  transition: transform 0.1s ease;
+}
+
+.globo-cortina-10::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 1.5px;
+  height: 14px;
+  background-color: rgba(92, 22, 46, 0.45);
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+  .globo-cortina-10:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.globo-cortina-10.reventado {
+  pointer-events: none;
+  transform: translateX(-50%) scale(1.35);
+  opacity: 0;
+  transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+}
+
 /* Días 8 y 24 */
 .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 { grid-column: span 2; aspect-ratio: 6 / 4; }
 
@@ -944,6 +1058,8 @@ h1 {
   .tarjeta-reverso { font-size: 0.86rem; padding: 0.6rem; }
   .emoji-fondo-tarjeta { font-size: clamp(4.2rem, 22vw, 5.6rem); opacity: 0.25; }
   .tarjeta.tarjeta-premio.volteada .tarjeta-reverso { padding-top: 1.75rem; }
+  .escena-juego-dia-10 { height: 270px; }
+  .globo-cortina-10 { width: 44px; height: 54px; font-size: 1.05rem; }
   .btn-indicador-vale { font-size: 0.76rem; padding: 0.36rem 0.65rem; }
   .hoja-carta-dia-8 { border-radius: 16px; }
   .cabecera-foto-carta { height: 195px; }
