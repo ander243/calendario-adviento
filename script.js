@@ -741,7 +741,7 @@ function cerrarCartaDia8() {
 document.getElementById('cerrar-carta')?.addEventListener('click', cerrarCartaDia8);
 modalCarta?.addEventListener('click', (e) => { if (e.target === modalCarta) cerrarCartaDia8(); });
 
-// Día 10: minijuego cortina de globos ascendente (1 sola ronda, versión ligera)
+// Día 10: minijuego cortina de globos ascendente (1 sola ronda, 10 globos, movimiento horizontal)
 const modalJuegoDia10 = document.getElementById('modal-juego-dia-10');
 const badgeJuegoDia10 = document.getElementById('badge-juego-dia-10');
 const consignaJuegoDia10 = document.getElementById('consigna-juego-dia-10');
@@ -755,9 +755,10 @@ const TIPOS_GLOBO_DIA_10 = [
 ];
 
 const OBJETIVO_ID_DIA_10 = "rojo";
-const META_GLOBOS_DIA_10 = 3;
-const VELOCIDAD_GLOBO_DIA_10 = 54;
-const MAX_GLOBOS_SIMULTANEOS_10 = 6;
+const META_GLOBOS_DIA_10 = 10;
+const VELOCIDAD_VERTICAL_10 = 84;
+const VELOCIDAD_HORIZONTAL_10 = 42; // % por segundo
+const MAX_GLOBOS_SIMULTANEOS_10 = 10;
 
 let tarjetaDia10Pendiente = null;
 let juegoDia10Activo = false;
@@ -807,7 +808,7 @@ function programarSiguienteSpawn10(sesion) {
   timerSpawnDia10 = setTimeout(() => {
     if (sesion !== sesionJuegoDia10 || !juegoDia10Activo) return;
     spawnearCortinaGlobo10(sesion);
-  }, 720);
+  }, 460);
 }
 
 function spawnearCortinaGlobo10(sesion) {
@@ -820,15 +821,16 @@ function spawnearCortinaGlobo10(sesion) {
       ? TIPOS_GLOBO_DIA_10.find((t) => t.id === OBJETIVO_ID_DIA_10)
       : TIPOS_GLOBO_DIA_10[Math.floor(Math.random() * TIPOS_GLOBO_DIA_10.length)];
 
-    const carriles = [18, 39, 61, 82];
-    const xPorcentaje = carriles[Math.floor(Math.random() * carriles.length)];
+    const carriles = [18, 38, 62, 82];
+    const xInicial = carriles[Math.floor(Math.random() * carriles.length)];
     const yInicial = -60;
+    const dirX = Math.random() < 0.5 ? 1 : -1;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'globo-cortina-10';
     btn.style.backgroundColor = tipoElegido.color;
-    btn.style.left = `${xPorcentaje}%`;
+    btn.style.left = `${xInicial}%`;
     btn.style.bottom = `${yInicial}px`;
     btn.textContent = tipoElegido.simbolo;
     btn.setAttribute('aria-label', `Globo ${tipoElegido.etiqueta.toLowerCase()}`);
@@ -836,8 +838,11 @@ function spawnearCortinaGlobo10(sesion) {
     const item = {
       el: btn,
       tipo: tipoElegido,
+      x: xInicial,
       y: yInicial,
-      velocidad: VELOCIDAD_GLOBO_DIA_10,
+      dirX,
+      velocidadY: VELOCIDAD_VERTICAL_10,
+      velocidadX: VELOCIDAD_HORIZONTAL_10,
       reventado: false
     };
 
@@ -899,8 +904,19 @@ function pasoCortinaGlobos10(timestamp) {
 
   for (const item of globosActivos10) {
     if (item.reventado) continue;
-    item.y += item.velocidad * dt;
+    item.y += item.velocidadY * dt;
+    item.x += item.dirX * item.velocidadX * dt;
+
+    if (item.x >= 88) {
+      item.x = 88;
+      item.dirX = -1;
+    } else if (item.x <= 12) {
+      item.x = 12;
+      item.dirX = 1;
+    }
+
     item.el.style.bottom = `${Math.round(item.y)}px`;
+    item.el.style.left = `${item.x.toFixed(1)}%`;
 
     if (item.y > altoEscena + 20) {
       item.el.remove();
@@ -923,14 +939,14 @@ function iniciarJuegoDia10() {
   reventadosEnRonda10 = 0;
   juegoDia10Activo = true;
   actualizarConsignaDia10();
-  estadoJuegoDia10.textContent = "Toca solo los globos rojos mientras suben.";
+  estadoJuegoDia10.textContent = "Toca solo los globos rojos mientras suben y se mueven a los lados.";
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const idTimer = setTimeout(() => {
       if (sesion === sesionJuegoDia10 && juegoDia10Activo) {
         spawnearCortinaGlobo10(sesion);
       }
-    }, i * 240);
+    }, i * 160);
     timersSpawnIniciales10.push(idTimer);
   }
 
