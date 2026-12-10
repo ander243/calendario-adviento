@@ -741,7 +741,7 @@ function cerrarCartaDia8() {
 document.getElementById('cerrar-carta')?.addEventListener('click', cerrarCartaDia8);
 modalCarta?.addEventListener('click', (e) => { if (e.target === modalCarta) cerrarCartaDia8(); });
 
-// Día 10: minijuego cortina de globos ascendente (dificultad balanceada)
+// Día 10: minijuego cortina de globos ascendente (estable y fluido)
 const modalJuegoDia10 = document.getElementById('modal-juego-dia-10');
 const badgeJuegoDia10 = document.getElementById('badge-juego-dia-10');
 const consignaJuegoDia10 = document.getElementById('consigna-juego-dia-10');
@@ -761,27 +761,44 @@ const RONDAS_DIA_10 = [
   { objetivoId: "menta", meta: 6, velocidadBase: 74, oscilacion: 9 }
 ];
 
+const MAX_GLOBOS_SIMULTANEOS_10 = 14;
+
 let tarjetaDia10Pendiente = null;
 let juegoDia10Activo = false;
+let sesionJuegoDia10 = 0;
 let rondaActualDia10 = 0;
 let reventadosEnRonda10 = 0;
 let globosActivos10 = [];
 let animFrameDia10 = null;
 let ultimoTiempoDia10 = 0;
 let timerSpawnDia10 = null;
+let timersSpawnIniciales10 = [];
 let timerCierreDia10 = null;
 let timerReinicioRonda10 = null;
+
+function limpiarTimersDia10() {
+  clearTimeout(timerSpawnDia10);
+  timerSpawnDia10 = null;
+  clearTimeout(timerCierreDia10);
+  timerCierreDia10 = null;
+  clearTimeout(timerReinicioRonda10);
+  timerReinicioRonda10 = null;
+  timersSpawnIniciales10.forEach((id) => clearTimeout(id));
+  timersSpawnIniciales10 = [];
+}
 
 function limpiarEscenaGlobos10() {
   clearTimeout(timerSpawnDia10);
   timerSpawnDia10 = null;
+  timersSpawnIniciales10.forEach((id) => clearTimeout(id));
+  timersSpawnIniciales10 = [];
   if (animFrameDia10 !== null) {
     cancelAnimationFrame(animFrameDia10);
     animFrameDia10 = null;
   }
   ultimoTiempoDia10 = 0;
   globosActivos10 = [];
-  if (escenaJuegoDia10) escenaJuegoDia10.innerHTML = "";
+  if (escenaJuegoDia10) escenaJuegoDia10.replaceChildren();
 }
 
 function actualizarTextoRonda10() {
@@ -791,99 +808,115 @@ function actualizarTextoRonda10() {
   consignaJuegoDia10.textContent = `Revienta solo los globos ${tipoObj.etiqueta} ${tipoObj.simbolo} (${reventadosEnRonda10}/${cfg.meta})`;
 }
 
-function spawnearCortinaGlobo10() {
-  if (!juegoDia10Activo || !escenaJuegoDia10) return;
-  const cfg = RONDAS_DIA_10[rondaActualDia10];
+function programarSiguienteSpawn10(sesion) {
+  clearTimeout(timerSpawnDia10);
+  const intervaloSpawn = Math.max(420, 600 - rondaActualDia10 * 75);
+  timerSpawnDia10 = setTimeout(() => {
+    if (sesion !== sesionJuegoDia10 || !juegoDia10Activo) return;
+    spawnearCortinaGlobo10(sesion);
+  }, intervaloSpawn);
+}
 
-  const objetivosEnPantalla = globosActivos10.filter((g) => g.tipo.id === cfg.objetivoId).length;
-  let tipoElegido;
-  if (objetivosEnPantalla < 2 && Math.random() < 0.65) {
-    tipoElegido = TIPOS_GLOBO_DIA_10.find((t) => t.id === cfg.objetivoId);
-  } else {
-    tipoElegido = TIPOS_GLOBO_DIA_10[Math.floor(Math.random() * TIPOS_GLOBO_DIA_10.length)];
+function spawnearCortinaGlobo10(sesion) {
+  if (sesion !== sesionJuegoDia10 || !juegoDia10Activo || !escenaJuegoDia10) return;
+
+  if (globosActivos10.length < MAX_GLOBOS_SIMULTANEOS_10) {
+    const cfg = RONDAS_DIA_10[rondaActualDia10];
+    const objetivosEnPantalla = globosActivos10.filter((g) => g.tipo.id === cfg.objetivoId).length;
+
+    let tipoElegido;
+    if (objetivosEnPantalla < 2 && Math.random() < 0.65) {
+      tipoElegido = TIPOS_GLOBO_DIA_10.find((t) => t.id === cfg.objetivoId);
+    } else {
+      tipoElegido = TIPOS_GLOBO_DIA_10[Math.floor(Math.random() * TIPOS_GLOBO_DIA_10.length)];
+    }
+
+    const carriles = [14, 32, 50, 68, 86];
+    const xBase = carriles[Math.floor(Math.random() * carriles.length)] + (Math.random() * 4 - 2);
+    const yInicial = -64 - Math.random() * 24;
+    const velocidad = cfg.velocidadBase + Math.random() * 16;
+    const fase = Math.random() * Math.PI * 2;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'globo-cortina-10';
+    btn.style.backgroundColor = tipoElegido.color;
+    btn.style.left = `${xBase.toFixed(1)}%`;
+    btn.style.bottom = `${yInicial.toFixed(1)}px`;
+    btn.textContent = tipoElegido.simbolo;
+    btn.setAttribute('aria-label', `Globo ${tipoElegido.etiqueta.toLowerCase()}`);
+
+    const item = {
+      el: btn,
+      tipo: tipoElegido,
+      xBase,
+      y: yInicial,
+      velocidad,
+      fase,
+      tiempoVivo: 0,
+      reventado: false
+    };
+
+    btn.addEventListener('click', () => {
+      if (sesion !== sesionJuegoDia10 || !juegoDia10Activo || item.reventado) return;
+
+      if (item.tipo.id !== cfg.objetivoId) {
+        juegoDia10Activo = false;
+        const sesionFallo = ++sesionJuegoDia10;
+        limpiarEscenaGlobos10();
+        estadoJuegoDia10.textContent = `¡Ese globo no era el indicado! Reiniciando ronda ${rondaActualDia10 + 1}...`;
+        timerReinicioRonda10 = setTimeout(() => {
+          if (sesionFallo === sesionJuegoDia10 && modalJuegoDia10?.classList.contains('abierta')) {
+            iniciarRonda10(rondaActualDia10);
+          }
+        }, 850);
+        return;
+      }
+
+      item.reventado = true;
+      reventadosEnRonda10++;
+      btn.disabled = true;
+      btn.classList.add('reventado');
+      actualizarTextoRonda10();
+      setTimeout(() => btn.remove(), 180);
+
+      if (reventadosEnRonda10 >= cfg.meta) {
+        juegoDia10Activo = false;
+        const sesionAvance = ++sesionJuegoDia10;
+        limpiarEscenaGlobos10();
+
+        if (rondaActualDia10 + 1 < RONDAS_DIA_10.length) {
+          estadoJuegoDia10.textContent = `¡Ronda ${rondaActualDia10 + 1} superada! Siguiente cortina...`;
+          timerReinicioRonda10 = setTimeout(() => {
+            if (sesionAvance === sesionJuegoDia10 && modalJuegoDia10?.classList.contains('abierta')) {
+              iniciarRonda10(rondaActualDia10 + 1);
+            }
+          }, 850);
+        } else {
+          estadoJuegoDia10.textContent = "¡Cortina completada! Abriendo el Día 10...";
+          timerCierreDia10 = setTimeout(() => {
+            if (sesionAvance !== sesionJuegoDia10) return;
+            const objetivo = tarjetaDia10Pendiente;
+            cerrarJuegoDia10(false);
+            if (objetivo && !objetivo.classList.contains('volteada')) {
+              cerrarTodasLasTarjetas();
+              objetivo.classList.add('volteada');
+              actualizarIndicadoresVales();
+            }
+          }, 850);
+        }
+      }
+    });
+
+    escenaJuegoDia10.appendChild(btn);
+    globosActivos10.push(item);
   }
 
-  const carriles = [14, 32, 50, 68, 86];
-  const xBase = carriles[Math.floor(Math.random() * carriles.length)] + (Math.random() * 4 - 2);
-  const yInicial = -64 - Math.random() * 24;
-  const velocidad = cfg.velocidadBase + Math.random() * 16;
-  const fase = Math.random() * Math.PI * 2;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'globo-cortina-10';
-  btn.style.backgroundColor = tipoElegido.color;
-  btn.style.left = `${xBase.toFixed(1)}%`;
-  btn.style.bottom = `${yInicial.toFixed(1)}px`;
-  btn.textContent = tipoElegido.simbolo;
-  btn.setAttribute('aria-label', `Globo ${tipoElegido.etiqueta.toLowerCase()}`);
-
-  const item = {
-    el: btn,
-    tipo: tipoElegido,
-    xBase,
-    y: yInicial,
-    velocidad,
-    fase,
-    tiempoVivo: 0,
-    reventado: false
-  };
-
-  btn.addEventListener('click', () => {
-    if (!juegoDia10Activo || item.reventado) return;
-
-    if (item.tipo.id !== cfg.objetivoId) {
-      juegoDia10Activo = false;
-      limpiarEscenaGlobos10();
-      estadoJuegoDia10.textContent = `¡Ese globo no era el indicado! Reiniciando ronda ${rondaActualDia10 + 1}...`;
-      timerReinicioRonda10 = setTimeout(() => {
-        if (modalJuegoDia10?.classList.contains('abierta')) {
-          iniciarRonda10(rondaActualDia10);
-        }
-      }, 850);
-      return;
-    }
-
-    item.reventado = true;
-    reventadosEnRonda10++;
-    btn.classList.add('reventado');
-    actualizarTextoRonda10();
-    setTimeout(() => btn.remove(), 180);
-
-    if (reventadosEnRonda10 >= cfg.meta) {
-      juegoDia10Activo = false;
-      limpiarEscenaGlobos10();
-
-      if (rondaActualDia10 + 1 < RONDAS_DIA_10.length) {
-        estadoJuegoDia10.textContent = `¡Ronda ${rondaActualDia10 + 1} superada! Siguiente cortina...`;
-        timerReinicioRonda10 = setTimeout(() => {
-          if (modalJuegoDia10?.classList.contains('abierta')) {
-            iniciarRonda10(rondaActualDia10 + 1);
-          }
-        }, 850);
-      } else {
-        estadoJuegoDia10.textContent = "¡Cortina completada! Abriendo el Día 10...";
-        timerCierreDia10 = setTimeout(() => {
-          const objetivo = tarjetaDia10Pendiente;
-          cerrarJuegoDia10(false);
-          if (objetivo && !objetivo.classList.contains('volteada')) {
-            cerrarTodasLasTarjetas();
-            objetivo.classList.add('volteada');
-            actualizarIndicadoresVales();
-          }
-        }, 850);
-      }
-    }
-  });
-
-  escenaJuegoDia10.appendChild(btn);
-  globosActivos10.push(item);
-
-  const intervaloSpawn = Math.max(400, 580 - rondaActualDia10 * 75);
-  timerSpawnDia10 = setTimeout(spawnearCortinaGlobo10, intervaloSpawn);
+  programarSiguienteSpawn10(sesion);
 }
 
 function pasoCortinaGlobos10(timestamp) {
+  const sesionActual = sesionJuegoDia10;
   if (!juegoDia10Activo) return;
   if (!ultimoTiempoDia10) ultimoTiempoDia10 = timestamp;
   const dt = Math.min((timestamp - ultimoTiempoDia10) / 1000, 0.05);
@@ -910,12 +943,16 @@ function pasoCortinaGlobos10(timestamp) {
   }
 
   globosActivos10 = siguientes;
-  animFrameDia10 = requestAnimationFrame(pasoCortinaGlobos10);
+  if (juegoDia10Activo && sesionActual === sesionJuegoDia10) {
+    animFrameDia10 = requestAnimationFrame(pasoCortinaGlobos10);
+  }
 }
 
 function iniciarRonda10(indiceRonda) {
-  clearTimeout(timerReinicioRonda10);
+  const sesion = ++sesionJuegoDia10;
+  limpiarTimersDia10();
   limpiarEscenaGlobos10();
+
   rondaActualDia10 = indiceRonda;
   reventadosEnRonda10 = 0;
   juegoDia10Activo = true;
@@ -923,9 +960,12 @@ function iniciarRonda10(indiceRonda) {
   estadoJuegoDia10.textContent = "Toca solo los globos indicados mientras suben.";
 
   for (let i = 0; i < 4; i++) {
-    setTimeout(() => {
-      if (juegoDia10Activo) spawnearCortinaGlobo10();
+    const idTimer = setTimeout(() => {
+      if (sesion === sesionJuegoDia10 && juegoDia10Activo) {
+        spawnearCortinaGlobo10(sesion);
+      }
     }, i * 160);
+    timersSpawnIniciales10.push(idTimer);
   }
 
   ultimoTiempoDia10 = 0;
@@ -933,17 +973,15 @@ function iniciarRonda10(indiceRonda) {
 }
 
 function abrirJuegoDia10(tarjeta) {
-  clearTimeout(timerCierreDia10);
-  clearTimeout(timerReinicioRonda10);
   tarjetaDia10Pendiente = tarjeta;
   alternarModal(modalJuegoDia10, true);
   iniciarRonda10(0);
 }
 
 function cerrarJuegoDia10(limpiar = true) {
-  clearTimeout(timerCierreDia10);
-  clearTimeout(timerReinicioRonda10);
+  sesionJuegoDia10++;
   juegoDia10Activo = false;
+  limpiarTimersDia10();
   limpiarEscenaGlobos10();
   alternarModal(modalJuegoDia10, false);
   if (limpiar) tarjetaDia10Pendiente = null;
@@ -964,7 +1002,7 @@ document.addEventListener('keydown', (e) => {
 // Disponibilidad y tarjetas
 function puedeAbrirTarjeta(dia) {
   const hoy = new Date();
-  const anio = hoy.getFullYear(); // Cámbialo a hoy.getFullYear() al terminar pruebas
+  const anio = 2027; // Cámbialo a hoy.getFullYear() al terminar pruebas
   if (anio > 2026) return true;
   if (anio === 2026 && hoy.getMonth() === 11) return hoy.getDate() >= dia;
   return false;
