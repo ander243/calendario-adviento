@@ -757,7 +757,7 @@ const TIPOS_GLOBO_DIA_10 = [
 const OBJETIVO_ID_DIA_10 = "rojo";
 const META_GLOBOS_DIA_10 = 10;
 const VELOCIDAD_VERTICAL_10 = 84;
-const VELOCIDAD_HORIZONTAL_10 = 42; // % por segundo
+const VELOCIDAD_HORIZONTAL_10 = 42;
 const MAX_GLOBOS_SIMULTANEOS_10 = 10;
 
 let tarjetaDia10Pendiente = null;
@@ -972,103 +972,288 @@ function cerrarJuegoDia10(limpiar = true) {
 document.getElementById('cerrar-juego-dia-10')?.addEventListener('click', () => cerrarJuegoDia10(true));
 modalJuegoDia10?.addEventListener('click', (e) => { if (e.target === modalJuegoDia10) cerrarJuegoDia10(true); });
 
+// Cadena Días 11, 12 y 13: preguntas secuenciales para desbloquear el siguiente día
+const DIAS_CADENA_11_13 = [11, 12, 13];
+const STORAGE_CADENA_11_13 = 'calendario_cadena_11_13_resueltos';
+
+const CADENA_DIAS_11_13 = {
+  11: {
+    titulo: "Pregunta del Día 11",
+    pregunta: "Eslabón 1/3: ¿Qué palabra me hace muy feliz?",
+    respuestasValidas: ["alekey"]
+  },
+  12: {
+    titulo: "Pregunta del Día 12",
+    pregunta: "Eslabón 2/3: ¿Qué es algo que me gusta mucho recibir de ti?",
+    respuestasValidas: ["abrazos", "abrazo", "un abrazo", "tus abrazos"]
+  },
+  13: {
+    titulo: "Pregunta del Día 13",
+    pregunta: "Eslabón 3/3: ¿Qué es algo que me da mucho miedo que me pase?",
+    respuestasValidas: ["perderla", "perderte"]
+  }
+};
+
+const modalCadena1113 = document.getElementById('modal-cadena-11-13');
+const badgeCadena1113 = document.getElementById('badge-cadena-11-13');
+const tituloCadena1113 = document.getElementById('titulo-cadena-11-13');
+const preguntaCadena1113 = document.getElementById('pregunta-cadena-11-13');
+const formCadena1113 = document.getElementById('form-cadena-11-13');
+const inputCadena1113 = document.getElementById('respuesta-cadena-11-13');
+const estadoCadena1113 = document.getElementById('estado-cadena-11-13');
+
+let diaCadenaPendiente = null;
+let tarjetaCadenaPendiente = null;
+
+function normalizarRespuestaCadena(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function obtenerDiasCadenaResueltos() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CADENA_11_13);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(Number) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function marcarDiaCadenaResuelto(dia) {
+  const resueltos = new Set(obtenerDiasCadenaResueltos());
+  resueltos.add(dia);
+  try {
+    localStorage.setItem(STORAGE_CADENA_11_13, JSON.stringify(Array.from(resueltos)));
+  } catch (_) {}
+}
+
+function eslabonAnteriorResuelto(dia) {
+  const idx = DIAS_CADENA_11_13.indexOf(dia);
+  if (idx <= 0) return true;
+  const diaAnterior = DIAS_CADENA_11_13[idx - 1];
+  return obtenerDiasCadenaResueltos().includes(diaAnterior);
+}
+
+function puedeAccederCadena(dia) {
+  return puedeAbrirTarjeta(dia) && eslabonAnteriorResuelto(dia);
+}
+
+function sincronizarEstadoVisualCadena() {
+  DIAS_CADENA_11_13.forEach((dia) => {
+    const tarjeta = tarjetasPorDia.get(dia);
+    if (!tarjeta) return;
+    const desbloqueado = puedeAccederCadena(dia);
+    tarjeta.classList.toggle('bloqueada', !desbloqueado);
+    const frente = tarjeta.querySelector('.tarjeta-frente');
+    if (frente) {
+      const candado = frente.querySelector('.candado');
+      if (!desbloqueado && !candado) {
+        const small = document.createElement('small');
+        small.className = 'candado';
+        small.textContent = '🔒';
+        frente.appendChild(small);
+      } else if (desbloqueado && candado) {
+        candado.remove();
+      }
+    }
+  });
+}
+
+function abrirModalCadena(dia, tarjeta) {
+  const cfg = CADENA_DIAS_11_13[dia];
+  if (!cfg) return;
+  diaCadenaPendiente = dia;
+  tarjetaCadenaPendiente = tarjeta;
+
+  const indice = DIAS_CADENA_11_13.indexOf(dia) + 1;
+  badgeCadena1113.textContent = `🔗 CADENA ${indice}/${DIAS_CADENA_11_13.length} · DÍA ${dia}`;
+  tituloCadena1113.textContent = cfg.titulo;
+  preguntaCadena1113.textContent = cfg.pregunta;
+  estadoCadena1113.textContent = "";
+  estadoCadena1113.classList.remove('exito');
+  inputCadena1113.value = "";
+
+  alternarModal(modalCadena1113, true);
+  setTimeout(() => inputCadena1113?.focus(), 60);
+}
+
+function cerrarModalCadena() {
+  alternarModal(modalCadena1113, false);
+  diaCadenaPendiente = null;
+  tarjetaCadenaPendiente = null;
+  if (estadoCadena1113) {
+    estadoCadena1113.textContent = "";
+    estadoCadena1113.classList.remove('exito');
+  }
+}
+
+formCadena1113?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!diaCadenaPendiente) return;
+
+  const cfg = CADENA_DIAS_11_13[diaCadenaPendiente];
+  const respuestaUsuario = normalizarRespuestaCadena(inputCadena1113?.value);
+  const esCorrecta = Array.isArray(cfg.respuestasValidas) &&
+    cfg.respuestasValidas.some((r) => normalizarRespuestaCadena(r) === respuestaUsuario);
+
+  if (!esCorrecta) {
+    estadoCadena1113.textContent = "Respuesta incorrecta. El siguiente día sigue bloqueado, inténtalo de nuevo.";
+    estadoCadena1113.classList.remove('exito');
+    inputCadena1113?.focus();
+    return;
+  }
+
+  const diaActual = diaCadenaPendiente;
+  const tarjetaActual = tarjetaCadenaPendiente;
+  marcarDiaCadenaResuelto(diaActual);
+  sincronizarEstadoVisualCadena();
+
+  const siguienteDia = DIAS_CADENA_11_13[DIAS_CADENA_11_13.indexOf(diaActual) + 1];
+  estadoCadena1113.classList.add('exito');
+  estadoCadena1113.textContent = siguienteDia
+    ? `¡Correcto! Se desbloqueó el Día ${siguienteDia}. Abriendo Día ${diaActual}...`
+    : `¡Correcto! Cadena completada. Abriendo Día ${diaActual}...`;
+
+  setTimeout(() => {
+    cerrarModalCadena();
+    if (tarjetaActual) {
+      cerrarTodasLasTarjetas();
+      tarjetaActual.classList.add('volteada');
+      programarActualizacionIndicadores();
+    }
+  }, 750);
+});
+
+document.getElementById('cerrar-cadena-11-13')?.addEventListener('click', cerrarModalCadena);
+modalCadena1113?.addEventListener('click', (e) => { if (e.target === modalCadena1113) cerrarModalCadena(); });
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (modalCadena1113?.classList.contains('abierta')) cerrarModalCadena();
+  if (modalJuegoDia10?.classList.contains('abierta')) cerrarJuegoDia10(true);
+  if (modalCarta?.classList.contains('abierta')) cerrarCartaDia8();
   if (modalDia4?.classList.contains('abierta')) cerrarModalDia4();
   if (modalJuegoDia5?.classList.contains('abierta')) cerrarJuegoDia5(true);
   if (modalJuegoDia6?.classList.contains('abierta')) cerrarJuegoDia6(true);
-  if (modalCarta?.classList.contains('abierta')) cerrarCartaDia8();
-  if (modalJuegoDia10?.classList.contains('abierta')) cerrarJuegoDia10(true);
 });
 
-// Disponibilidad y tarjetas
+// Control de fechas: restringido día a día en diciembre de 2026; libre después de diciembre
+const hoy = new Date();
+const anioActual = hoy.getFullYear();
+const mesActual = hoy.getMonth(); // 0 = enero ... 11 = diciembre
+const diaActual = hoy.getDate();
+
 function puedeAbrirTarjeta(dia) {
-  const hoy = new Date();
-  const anio = hoy.getFullYear(); // Cámbialo a hoy.getFullYear() al terminar pruebas
-  if (anio > 2026) return true;
-  if (anio === 2026 && hoy.getMonth() === 11) return hoy.getDate() >= dia;
-  return false;
+  if (anioActual < 2026) return false;
+  if (anioActual === 2026 && mesActual === 11) return dia <= diaActual;
+  return anioActual > 2026;
 }
 
-function crearRellenoSnoopy(indice) {
-  const gif = GIFS_SNOOPY[indice] || GIFS_SNOOPY[0];
-  const div = document.createElement('div');
-  div.className = 'tarjeta tarjeta-relleno-snoopy';
-  div.setAttribute('aria-hidden', 'true');
-  div.innerHTML = `<div class="tarjeta-relleno-inner"><img src="${gif.src}" alt="${gif.alt}" class="gif-relleno-snoopy"></div>`;
-  return div;
-}
-
-frases.forEach((frase, index) => {
-  const dia = index + 1;
+// Construcción del calendario
+frases.forEach((frase, i) => {
+  const dia = i + 1;
   const esPremio = DIAS_PREMIO.includes(dia);
-  const { emoji, texto } = separarEmojiYTexto(frase);
+  const disponible = DIAS_CADENA_11_13.includes(dia)
+    ? puedeAccederCadena(dia)
+    : puedeAbrirTarjeta(dia);
+
   const tarjeta = document.createElement('div');
   tarjeta.className = 'tarjeta';
-  if ([3, 5, 6, 8, 10, 24].includes(dia)) tarjeta.classList.add(`tarjeta-dia-${dia}`);
+  tarjeta.dataset.dia = String(dia);
   if (esPremio) tarjeta.classList.add('tarjeta-premio');
-
-  const disponible = puedeAbrirTarjeta(dia);
+  if (dia === 3) tarjeta.classList.add('tarjeta-dia-3');
+  if (dia === 5) tarjeta.classList.add('tarjeta-dia-5');
+  if (dia === 6) tarjeta.classList.add('tarjeta-dia-6');
+  if (dia === 8) tarjeta.classList.add('tarjeta-dia-8');
+  if (dia === 10) tarjeta.classList.add('tarjeta-dia-10');
+  if (dia === 24) tarjeta.classList.add('tarjeta-dia-24');
   if (!disponible) tarjeta.classList.add('bloqueada');
 
-  const extraDia5 = (dia === 5 && dia5Config.audio)
-    ? `<audio src="${dia5Config.audio}" preload="none" controls class="audio-dia-5" onclick="event.stopPropagation()"></audio>`
-    : "";
+  const inner = document.createElement('div');
+  inner.className = 'tarjeta-inner';
 
-  const extraDia24 = dia === 24
-    ? `<audio src="${dia24Config.audio}" preload="none" class="audio-dia-24"></audio>`
-    : "";
+  const frente = document.createElement('div');
+  frente.className = 'tarjeta-frente';
+  frente.textContent = dia;
 
-  const asomadaDia5 = dia === 5
-    ? `<img src="${dia5Config.imagen}" alt="${dia5Config.alt}" class="imagen-asomada-dia-5" aria-hidden="true">`
-    : "";
+  if (!disponible) {
+    const candado = document.createElement('small');
+    candado.className = 'candado';
+    candado.textContent = '🔒';
+    frente.appendChild(candado);
+  }
 
-  const emojiFondo = emoji
-    ? `<span class="emoji-fondo-tarjeta" aria-hidden="true">${emoji}</span>`
-    : "";
+  const reverso = document.createElement('div');
+  reverso.className = 'tarjeta-reverso';
 
-  tarjeta.innerHTML = `
-    ${asomadaDia5}
-    <div class="tarjeta-inner">
-      <div class="tarjeta-frente">
-        <span>${dia}</span>
-        ${!disponible ? '<small class="candado">🔒</small>' : ''}
-      </div>
-      <div class="tarjeta-reverso">
-        ${emojiFondo}
-        <p>${texto}</p>
-        ${extraDia5}
-        ${extraDia24}
-      </div>
-    </div>
-  `;
+  const { emoji, texto } = separarEmojiYTexto(frase);
+  if (emoji) {
+    const fondoEmoji = document.createElement('span');
+    fondoEmoji.className = 'emoji-fondo-tarjeta';
+    fondoEmoji.setAttribute('aria-hidden', 'true');
+    fondoEmoji.textContent = emoji;
+    reverso.appendChild(fondoEmoji);
+  }
+
+  const spanTexto = document.createElement('span');
+  spanTexto.textContent = texto || frase;
+  reverso.appendChild(spanTexto);
+
+  if (dia === 5) {
+    if (dia5Config.imagen) {
+      const img = document.createElement('img');
+      img.src = dia5Config.imagen;
+      img.alt = dia5Config.alt;
+      img.className = 'imagen-asomada-dia-5';
+      tarjeta.appendChild(img);
+    }
+    if (dia5Config.audio) {
+      const audio = document.createElement('audio');
+      audio.src = dia5Config.audio;
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.className = 'audio-dia-5';
+      audio.volume = dia5Config.volumen;
+      audio.addEventListener('click', (e) => e.stopPropagation());
+      reverso.appendChild(audio);
+    }
+  }
+
+  if (dia === 24 && dia24Config.audio) {
+    const audio = document.createElement('audio');
+    audio.src = dia24Config.audio;
+    audio.preload = 'none';
+    audio.className = 'audio-dia-24';
+    reverso.appendChild(audio);
+  }
+
+  inner.appendChild(frente);
+  inner.appendChild(reverso);
+  tarjeta.appendChild(inner);
 
   tarjeta.addEventListener('click', () => {
-    if (!puedeAbrirTarjeta(dia)) {
+    if (DIAS_CADENA_11_13.includes(dia)) {
+      if (!puedeAbrirTarjeta(dia) || !eslabonAnteriorResuelto(dia)) {
+        tarjeta.classList.remove('sacudir');
+        void tarjeta.offsetWidth;
+        tarjeta.classList.add('sacudir');
+        return;
+      }
+      if (!obtenerDiasCadenaResueltos().includes(dia)) {
+        cerrarTodasLasTarjetas();
+        abrirModalCadena(dia, tarjeta);
+        return;
+      }
+    } else if (!puedeAbrirTarjeta(dia)) {
       tarjeta.classList.remove('sacudir');
       void tarjeta.offsetWidth;
       tarjeta.classList.add('sacudir');
       return;
-    }
-
-    if (esPremio) {
-      if (tarjeta.classList.contains('volteada')) {
-        cerrarTodasLasTarjetas();
-      } else {
-        cerrarTodasLasTarjetas();
-        DIAS_PREMIO.forEach((dPremio) => {
-          if (puedeAbrirTarjeta(dPremio)) {
-            tarjetasPorDia.get(dPremio)?.classList.add('volteada');
-          }
-        });
-        programarActualizacionIndicadores();
-      }
-      return;
-    }
-
-    if (dia === 4) {
-      cerrarTodasLasTarjetas();
-      return abrirModalDia4();
     }
 
     if (dia === 8) {
@@ -1082,62 +1267,97 @@ frases.forEach((frase, index) => {
       clearTimeout(timerAbrirSobreDia8);
       timerAbrirSobreDia8 = setTimeout(() => {
         abrirCartaDia8();
-      }, 240);
+      }, 280);
+      return;
+    }
+
+    if (dia === 4) {
+      const yaEstabaAbierta = tarjeta.classList.contains('volteada');
+      cerrarTodasLasTarjetas();
+      if (!yaEstabaAbierta) {
+        tarjeta.classList.add('volteada');
+        abrirModalDia4();
+      }
+      programarActualizacionIndicadores();
       return;
     }
 
     if (dia === 5) {
-      if (!tarjeta.classList.contains('volteada')) {
+      if (tarjeta.classList.contains('volteada')) {
         cerrarTodasLasTarjetas();
-        return abrirJuegoDia5(tarjeta);
+        programarActualizacionIndicadores();
+        return;
       }
       cerrarTodasLasTarjetas();
+      abrirJuegoDia5(tarjeta);
       return;
     }
 
     if (dia === 6) {
-      if (!tarjeta.classList.contains('volteada')) {
+      if (tarjeta.classList.contains('volteada')) {
         cerrarTodasLasTarjetas();
-        return abrirJuegoDia6(tarjeta);
+        programarActualizacionIndicadores();
+        return;
       }
       cerrarTodasLasTarjetas();
+      abrirJuegoDia6(tarjeta);
       return;
     }
 
     if (dia === 10) {
-      if (!tarjeta.classList.contains('volteada')) {
+      if (tarjeta.classList.contains('volteada')) {
         cerrarTodasLasTarjetas();
-        return abrirJuegoDia10(tarjeta);
+        programarActualizacionIndicadores();
+        return;
       }
       cerrarTodasLasTarjetas();
+      abrirJuegoDia10(tarjeta);
       return;
     }
 
-    if (tarjeta.classList.contains('volteada')) {
-      cerrarTodasLasTarjetas();
-      return;
-    }
-
+    const yaEstabaAbierta = tarjeta.classList.contains('volteada');
     cerrarTodasLasTarjetas();
-    tarjeta.classList.add('volteada');
-
-    if (dia === 24) {
-      const audio24 = tarjeta.querySelector('.audio-dia-24');
-      const gifSanta = document.createElement('img');
-      gifSanta.id = 'gif-santa-pantalla';
-      gifSanta.src = dia24Config.gif;
-      gifSanta.alt = dia24Config.alt;
-      gifSanta.className = 'gif-dia-24';
-      document.body.appendChild(gifSanta);
-      setTimeout(() => gifSanta.remove(), 3500);
-      controlarAudio(audio24, true, 0.5);
+    if (!yaEstabaAbierta) {
+      tarjeta.classList.add('volteada');
+      if (dia === 24) {
+        controlarAudio(reverso.querySelector('.audio-dia-24'), true, 1.0);
+        if (dia24Config.gif) {
+          document.getElementById('gif-santa-pantalla')?.remove();
+          const gifSanta = document.createElement('img');
+          gifSanta.id = 'gif-santa-pantalla';
+          gifSanta.src = dia24Config.gif;
+          gifSanta.alt = dia24Config.alt;
+          gifSanta.className = 'gif-dia-24';
+          document.body.appendChild(gifSanta);
+          setTimeout(() => gifSanta.remove(), 3500);
+        }
+      }
     }
+    programarActualizacionIndicadores();
   });
 
-  tarjetasPorDia.set(dia, tarjeta);
   contenedor.appendChild(tarjeta);
-  if (dia === 7) contenedor.appendChild(crearRellenoSnoopy(0));
-  if (dia === 23) contenedor.appendChild(crearRellenoSnoopy(1));
+  tarjetasPorDia.set(dia, tarjeta);
+
+  if (dia === 10 && GIFS_SNOOPY.length > 0) {
+    const relleno = document.createElement('div');
+    relleno.className = 'tarjeta-relleno-snoopy';
+    relleno.setAttribute('aria-hidden', 'true');
+
+    const rellenoInner = document.createElement('div');
+    rellenoInner.className = 'tarjeta-relleno-inner';
+
+    const gif = document.createElement('img');
+    const snoopyElegido = GIFS_SNOOPY[Math.floor(Math.random() * GIFS_SNOOPY.length)];
+    gif.src = snoopyElegido.src;
+    gif.alt = snoopyElegido.alt;
+    gif.className = 'gif-relleno-snoopy';
+
+    rellenoInner.appendChild(gif);
+    relleno.appendChild(rellenoInner);
+    contenedor.appendChild(relleno);
+  }
 });
 
-contenedor.appendChild(crearRellenoSnoopy(2));
+sincronizarEstadoVisualCadena();
+actualizarIndicadoresVales();

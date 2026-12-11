@@ -627,6 +627,115 @@ h1 {
   }
 }
 
+/* Cadena Días 11, 12 y 13 */
+.hoja-cadena-11-13 {
+  background: linear-gradient(160deg, #FFFDF7 0%, #F7EFE2 60%, #EFE2CE 100%);
+  color: #4A231D;
+  border: 3px solid #B93636;
+  text-align: center;
+  max-width: 430px;
+}
+
+.cerrar-cadena-11-13 {
+  background-color: #B93636;
+  color: #FFF8E7;
+}
+
+.cerrar-cadena-11-13:hover {
+  background-color: #8E2222;
+}
+
+.badge-cadena-11-13 {
+  display: inline-block;
+  background: linear-gradient(135deg, #B93636 0%, #8E2222 100%);
+  color: #FFF2A0;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 0.25rem 0.78rem;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.hoja-cadena-11-13 h2 {
+  color: #7A1C1C;
+  margin: 0.65rem 0 0.5rem;
+  padding-right: 0;
+}
+
+.pregunta-cadena-11-13 {
+  font-size: 1.02rem;
+  font-weight: bold;
+  line-height: 1.45;
+  color: #3D2424;
+  background-color: rgba(255, 255, 255, 0.72);
+  border: 1.5px dashed rgba(185, 54, 38, 0.4);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.form-cadena-11-13 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.input-cadena-11-13 {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 2px solid rgba(122, 28, 28, 0.35);
+  background-color: #FFFFFF;
+  color: #3D2424;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: bold;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-cadena-11-13:focus {
+  border-color: #B93636;
+  box-shadow: 0 0 0 3px rgba(185, 54, 38, 0.16);
+}
+
+.btn-responder-cadena-11-13 {
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B93636 0%, #8E2222 100%);
+  color: #FFF2A0;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(122, 28, 28, 0.28);
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+@media (hover: hover) {
+  .btn-responder-cadena-11-13:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-responder-cadena-11-13:active {
+  transform: scale(0.98);
+}
+
+.estado-cadena-11-13 {
+  margin-top: 0.75rem;
+  min-height: 2.1em;
+  font-size: 0.92rem;
+  font-weight: bold;
+  color: #8E2222;
+}
+
+.estado-cadena-11-13.exito {
+  color: #2E6F2E;
+}
+
 /* Días 8 y 24 */
 .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 { grid-column: span 2; aspect-ratio: 6 / 4; }
 
