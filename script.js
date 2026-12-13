@@ -137,6 +137,18 @@ function controlarAudio(audio, reproducir, volumen = 1.0) {
   }
 }
 
+// Control de fechas: restringido día a día en diciembre de 2026; libre después de diciembre
+const hoy = new Date();
+const anioActual = hoy.getFullYear();
+const mesActual = hoy.getMonth(); // 0 = enero ... 11 = diciembre
+const diaActual = hoy.getDate();
+
+function puedeAbrirTarjeta(dia) {
+  if (anioActual < 2026) return false;
+  if (anioActual === 2026 && mesActual === 11) return dia <= diaActual;
+  return anioActual > 2026;
+}
+
 // Control de tarjetas abiertas / cerradas e indicadores de vales fuera de pantalla
 const tarjetasPorDia = new Map();
 
@@ -979,7 +991,7 @@ const STORAGE_CADENA_11_13 = 'calendario_cadena_11_13_resueltos';
 const CADENA_DIAS_11_13 = {
   11: {
     titulo: "Pregunta del Día 11",
-    pregunta: "Eslabón 1/3: ¿Qué palabra me hace muy feliz?",
+    pregunta: "Eslabón 1/3: ¿Cuál es una palabra que me hace muy feliz?",
     respuestasValidas: ["alekey"]
   },
   12: {
@@ -989,8 +1001,8 @@ const CADENA_DIAS_11_13 = {
   },
   13: {
     titulo: "Pregunta del Día 13",
-    pregunta: "Eslabón 3/3: ¿Qué es algo que me da mucho miedo que me pase?",
-    respuestasValidas: ["perderla", "perderte"]
+    pregunta: "Eslabón 3/3: ¿Qué es algo que me da mucho miedo?",
+    respuestasValidas: ["perderla", "perderte", "perderme", "perder tu amistad", "ya no ser tu amigo", "que ya no seamos amigos"]
   }
 };
 
@@ -1064,6 +1076,46 @@ function sincronizarEstadoVisualCadena() {
   });
 }
 
+function lanzarConfetiCadena1113() {
+  document.getElementById('confeti-cadena-11-13')?.remove();
+
+  const capa = document.createElement('div');
+  capa.id = 'confeti-cadena-11-13';
+  capa.setAttribute('aria-hidden', 'true');
+
+  const colores = ['#FF5C77', '#FFD166', '#72EFDD', '#FFF2A0', '#C084FC', '#FF85B3'];
+  const cantidad = window.innerWidth <= 600 ? 56 : 85;
+  let duracionMaximaMs = 0;
+
+  for (let i = 0; i < cantidad; i++) {
+    const pieza = document.createElement('span');
+    pieza.className = 'pieza-confeti-11-13';
+
+    const ancho = Math.round(Math.random() * 6 + 7);
+    const alto = i % 3 === 0 ? ancho : Math.round(ancho * 0.58);
+    const duracionMs = Math.round(Math.random() * 1400 + 2400);
+    const retrasoMs = Math.round(Math.random() * 1400);
+    const derivaX = Math.round((Math.random() - 0.5) * 200);
+    const rotacion = (Math.random() < 0.5 ? -1 : 1) * Math.round(Math.random() * 720 + 360);
+
+    pieza.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+    pieza.style.width = `${ancho}px`;
+    pieza.style.height = `${alto}px`;
+    if (i % 3 === 0) pieza.style.borderRadius = '50%';
+    pieza.style.backgroundColor = colores[i % colores.length];
+    pieza.style.setProperty('--deriva-x', `${derivaX}px`);
+    pieza.style.setProperty('--rotacion', `${rotacion}deg`);
+    pieza.style.animationDuration = `${duracionMs}ms`;
+    pieza.style.animationDelay = `${retrasoMs}ms`;
+
+    duracionMaximaMs = Math.max(duracionMaximaMs, duracionMs + retrasoMs);
+    capa.appendChild(pieza);
+  }
+
+  document.body.appendChild(capa);
+  setTimeout(() => capa.remove(), duracionMaximaMs + 200);
+}
+
 function abrirModalCadena(dia, tarjeta) {
   const cfg = CADENA_DIAS_11_13[dia];
   if (!cfg) return;
@@ -1115,9 +1167,17 @@ formCadena1113?.addEventListener('submit', (e) => {
 
   const siguienteDia = DIAS_CADENA_11_13[DIAS_CADENA_11_13.indexOf(diaActual) + 1];
   estadoCadena1113.classList.add('exito');
-  estadoCadena1113.textContent = siguienteDia
-    ? `¡Correcto! Se desbloqueó el Día ${siguienteDia}. Abriendo Día ${diaActual}...`
-    : `¡Correcto! Cadena completada. Abriendo Día ${diaActual}...`;
+
+  if (!siguienteDia) {
+    lanzarConfetiCadena1113();
+    estadoCadena1113.textContent =
+      "¡Cadena superada! Pasaste las tres pruebas de mejor amiga. Ahora sí, abre tu sorpresa del Día 13.";
+  } else {
+    estadoCadena1113.textContent =
+      `¡Correcto! Se desbloqueó el Día ${siguienteDia}. Abriendo Día ${diaActual}...`;
+  }
+
+  const esperaCierreMs = siguienteDia ? 3300 : 4800;
 
   setTimeout(() => {
     cerrarModalCadena();
@@ -1126,7 +1186,7 @@ formCadena1113?.addEventListener('submit', (e) => {
       tarjetaActual.classList.add('volteada');
       programarActualizacionIndicadores();
     }
-  }, 750);
+  }, esperaCierreMs);
 });
 
 document.getElementById('cerrar-cadena-11-13')?.addEventListener('click', cerrarModalCadena);
@@ -1141,18 +1201,6 @@ document.addEventListener('keydown', (e) => {
   if (modalJuegoDia5?.classList.contains('abierta')) cerrarJuegoDia5(true);
   if (modalJuegoDia6?.classList.contains('abierta')) cerrarJuegoDia6(true);
 });
-
-// Control de fechas: restringido día a día en diciembre de 2026; libre después de diciembre
-const hoy = new Date();
-const anioActual = hoy.getFullYear();
-const mesActual = hoy.getMonth(); // 0 = enero ... 11 = diciembre
-const diaActual = hoy.getDate();
-
-function puedeAbrirTarjeta(dia) {
-  if (anioActual < 2026) return false;
-  if (anioActual === 2026 && mesActual === 11) return dia <= diaActual;
-  return anioActual > 2026;
-}
 
 // Construcción del calendario
 frases.forEach((frase, i) => {
@@ -1338,26 +1386,66 @@ frases.forEach((frase, i) => {
 
   contenedor.appendChild(tarjeta);
   tarjetasPorDia.set(dia, tarjeta);
+});
 
-  if (dia === 10 && GIFS_SNOOPY.length > 0) {
-    const relleno = document.createElement('div');
-    relleno.className = 'tarjeta-relleno-snoopy';
-    relleno.setAttribute('aria-hidden', 'true');
+function rellenarHuecosMovilSnoopy() {
+  contenedor.querySelectorAll('.tarjeta-relleno-snoopy').forEach((el) => el.remove());
+  if (!Array.isArray(GIFS_SNOOPY) || GIFS_SNOOPY.length === 0) return;
+
+  const elementos = Array.from(contenedor.children);
+  let columnaActual = 0; // 0 o 1 en grid de 2 columnas
+  let indiceSnoopy = 0;
+
+  elementos.forEach((el) => {
+    const esDoble = el.classList.contains('tarjeta-dia-8') || el.classList.contains('tarjeta-dia-24');
+    const span = esDoble ? 2 : 1;
+
+    if (span === 2 && columnaActual === 1) {
+      const relleno = document.createElement('div');
+      relleno.className = 'tarjeta-relleno-snoopy';
+      relleno.setAttribute('aria-hidden', 'true');
+
+      const rellenoInner = document.createElement('div');
+      rellenoInner.className = 'tarjeta-relleno-inner';
+
+      const gif = document.createElement('img');
+      const snoopyElegido = GIFS_SNOOPY[indiceSnoopy % GIFS_SNOOPY.length];
+      indiceSnoopy++;
+
+      gif.src = snoopyElegido.src;
+      gif.alt = snoopyElegido.alt;
+      gif.className = 'gif-relleno-snoopy';
+
+      rellenoInner.appendChild(gif);
+      relleno.appendChild(rellenoInner);
+      contenedor.insertBefore(relleno, el);
+
+      columnaActual = 0;
+    }
+
+    columnaActual = (columnaActual + span) % 2;
+  });
+
+  if (columnaActual === 1) {
+    const rellenoFinal = document.createElement('div');
+    rellenoFinal.className = 'tarjeta-relleno-snoopy';
+    rellenoFinal.setAttribute('aria-hidden', 'true');
 
     const rellenoInner = document.createElement('div');
     rellenoInner.className = 'tarjeta-relleno-inner';
 
     const gif = document.createElement('img');
-    const snoopyElegido = GIFS_SNOOPY[Math.floor(Math.random() * GIFS_SNOOPY.length)];
+    const snoopyElegido = GIFS_SNOOPY[indiceSnoopy % GIFS_SNOOPY.length];
     gif.src = snoopyElegido.src;
     gif.alt = snoopyElegido.alt;
     gif.className = 'gif-relleno-snoopy';
 
     rellenoInner.appendChild(gif);
-    relleno.appendChild(rellenoInner);
-    contenedor.appendChild(relleno);
+    rellenoFinal.appendChild(rellenoInner);
+    contenedor.appendChild(rellenoFinal);
   }
-});
+}
 
+rellenarHuecosMovilSnoopy();
 sincronizarEstadoVisualCadena();
 actualizarIndicadoresVales();

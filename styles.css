@@ -736,6 +736,44 @@ h1 {
   color: #2E6F2E;
 }
 
+/* Confeti al completar la cadena 11-13 */
+#confeti-cadena-11-13 {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.pieza-confeti-11-13 {
+  position: fixed;
+  top: -18px;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: caerConfetiCadena1113;
+  animation-timing-function: cubic-bezier(0.22, 0.72, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes caerConfetiCadena1113 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--deriva-x, 0px), 106vh, 0) rotate(var(--rotacion, 540deg));
+    opacity: 0;
+  }
+}
+
 /* Días 8 y 24 */
 .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 { grid-column: span 2; aspect-ratio: 6 / 4; }
 
