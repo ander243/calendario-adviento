@@ -791,6 +791,231 @@ h1 {
   }
 }
 
+/* Día 15 · Estilo al abrir y Minijuego de Secuencia */
+.tarjeta.tarjeta-dia-15.volteada .tarjeta-reverso {
+  background: linear-gradient(155deg, #FFFDF7 0%, #E0F2FE 55%, #BAE6FD 100%);
+  color: #0F2942;
+  border: 2px solid #38BDF8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.hoja-juego-dia-15 {
+  background: linear-gradient(160deg, #0F233C 0%, #17355A 60%, #1E4470 100%);
+  color: #F8FAFC;
+  border: 3px solid #FFD54F;
+  text-align: center;
+  max-width: 420px;
+}
+
+.cerrar-juego-dia-15 {
+  background-color: #FFD54F;
+  color: #0F233C;
+}
+
+.cerrar-juego-dia-15:hover {
+  background-color: #FBBF24;
+}
+
+.badge-dia-15 {
+  display: inline-block;
+  background: linear-gradient(135deg, #FFD54F 0%, #F59E0B 100%);
+  color: #0F233C;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 0.25rem 0.78rem;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.hoja-juego-dia-15 h2 {
+  color: #FFD54F;
+  margin: 0.65rem 0 0.4rem;
+  padding-right: 0;
+}
+
+.estado-juego-dia-15 {
+  font-size: 0.96rem;
+  font-weight: bold;
+  color: #E2E8F0;
+  min-height: 2.5em;
+  margin-bottom: 1rem;
+}
+
+.tablero-secuencia-dia-15 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  max-width: 260px;
+  margin: 0 auto 0.9rem;
+}
+
+.pad-secuencia-dia-15 {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: manipulation;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pad-secuencia-dia-15[data-pad="0"] { background-color: #B91C1C; }
+.pad-secuencia-dia-15[data-pad="1"] { background-color: #B45309; }
+.pad-secuencia-dia-15[data-pad="2"] { background-color: #0F766E; }
+.pad-secuencia-dia-15[data-pad="3"] { background-color: #1D4ED8; }
+
+.pad-secuencia-dia-15.iluminado,
+.pad-secuencia-dia-15:active:not(:disabled) {
+  transform: scale(1.06);
+  filter: brightness(1.45);
+  border-color: #FFFDF2;
+  box-shadow: 0 0 20px rgba(255, 213, 79, 0.85);
+}
+
+.pad-secuencia-dia-15:disabled {
+  cursor: default;
+}
+
+.progreso-juego-dia-15 {
+  font-size: 0.88rem;
+  font-weight: bold;
+  color: #CBD5E1;
+}
+
+/* Día 16 · Estilo al abrir y Minijuego estilo Vete a la Versh */
+.tarjeta.tarjeta-dia-16.volteada .tarjeta-reverso {
+  background: linear-gradient(155deg, #FEF08A 0%, #FDE047 55%, #FACC15 100%);
+  color: #18181B;
+  border: 3px solid #18181B;
+  box-shadow: 4px 4px 0 #18181B, 0 0 18px rgba(250, 204, 21, 0.45);
+}
+
+.hoja-juego-dia-16 {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+    linear-gradient(165deg, #1E1B2E 0%, #2E1065 60%, #18181B 100%);
+  color: #FEF08A;
+  border: 3px solid #18181B;
+  outline: 3px solid #FACC15;
+  text-align: center;
+  max-width: 440px;
+}
+
+.cerrar-juego-dia-16 {
+  background-color: #FACC15;
+  color: #18181B;
+  border: 2px solid #18181B;
+}
+
+.cerrar-juego-dia-16:hover {
+  background-color: #FEF08A;
+}
+
+.badge-dia-16 {
+  display: inline-block;
+  background-color: #FACC15;
+  color: #18181B;
+  border: 2px solid #18181B;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 0.22rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 #18181B;
+}
+
+.hoja-juego-dia-16 h2 {
+  color: #FACC15;
+  text-shadow: 2px 2px 0 #18181B;
+  margin: 0.6rem 0 0.35rem;
+  padding-right: 0;
+}
+
+.estado-juego-dia-16 {
+  font-size: 0.94rem;
+  font-weight: bold;
+  color: #F4F4F5;
+  min-height: 2.4em;
+  margin-bottom: 0.75rem;
+}
+
+.escena-juego-dia-16 {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(250, 204, 21, 0.08) 0 10px,
+      rgba(168, 85, 247, 0.08) 10px 20px
+    ),
+    #27272A;
+  border: 3px solid #18181B;
+  box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.35);
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.objetivo-versh-16 {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 3px solid #18181B;
+  border-radius: 50%;
+  background-color: #FACC15;
+  box-shadow: 3px 3px 0 #18181B;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+  transition: transform 0.08s ease;
+}
+
+.objetivo-versh-16:active {
+  transform: translate(-50%, -50%) scale(0.86);
+}
+
+.objetivo-versh-16 img,
+.objetivo-versh-16 svg {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.globo-texto-versh-16 {
+  position: absolute;
+  pointer-events: none;
+  background-color: #FFFDF7;
+  color: #18181B;
+  border: 2px solid #18181B;
+  border-radius: 10px;
+  padding: 0.2rem 0.52rem;
+  font-size: 0.78rem;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #18181B;
+  transform: translate(-50%, -135%);
+  animation: popFraseVersh16 1.35s ease forwards;
+  z-index: 4;
+}
+
+@keyframes popFraseVersh16 {
+  0% { opacity: 0; transform: translate(-50%, -105%) scale(0.75); }
+  14% { opacity: 1; transform: translate(-50%, -140%) scale(1.04); }
+  78% { opacity: 1; transform: translate(-50%, -156%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -178%) scale(0.95); }
+}
+
 /* Días 8 y 24 */
 .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 {
   grid-column: span 2;
@@ -1237,6 +1462,8 @@ h1 {
   .tarjeta.tarjeta-premio.volteada .tarjeta-reverso { padding-top: 1.75rem; }
   .escena-juego-dia-10 { height: 270px; }
   .globo-cortina-10 { width: 44px; height: 54px; font-size: 1.05rem; }
+  .escena-juego-dia-16 { height: 265px; }
+  .objetivo-versh-16 { width: 56px; height: 56px; }
   .btn-indicador-vale { font-size: 0.76rem; padding: 0.36rem 0.65rem; }
   .hoja-carta-dia-8 { border-radius: 16px; }
   .cabecera-foto-carta { height: 195px; }

@@ -20,6 +20,11 @@ const dia5Config = {
   volumen: 1.0
 };
 
+const dia16Config = {
+  imagenObjetivo: "darkar.png",
+  metaAtrapadas: 8
+};
+
 const dia24Config = {
   gif: "santa-dia-24.gif",
   alt: "Santa Claus en Nochebuena",
@@ -1206,8 +1211,435 @@ formCadena1113?.addEventListener('submit', (e) => {
 document.getElementById('cerrar-cadena-11-13')?.addEventListener('click', cerrarModalCadena);
 modalCadena1113?.addEventListener('click', (e) => { if (e.target === modalCadena1113) cerrarModalCadena(); });
 
+// Día 15: minijuego de secuencia (3 niveles: 3, 4 y 5 pasos)
+const modalJuegoDia15 = document.getElementById('modal-juego-dia-15');
+const badgeJuegoDia15 = document.getElementById('badge-juego-dia-15');
+const estadoJuegoDia15 = document.getElementById('estado-juego-dia-15');
+const tableroJuegoDia15 = document.getElementById('tablero-juego-dia-15');
+const progresoJuegoDia15 = document.getElementById('progreso-juego-dia-15');
+
+const PADS_SECUENCIA_15 = [
+  { simbolo: "🎄", nombre: "Árbol" },
+  { simbolo: "⭐", nombre: "Estrella" },
+  { simbolo: "❄️", nombre: "Copo" },
+  { simbolo: "🔔", nombre: "Campana" }
+];
+
+const LONGITUDES_NIVEL_15 = [3, 4, 5];
+
+let tarjetaDia15Pendiente = null;
+let sesionJuegoDia15 = 0;
+let nivelActualDia15 = 0;
+let secuenciaActual15 = [];
+let indiceEntrada15 = 0;
+let aceptandoEntrada15 = false;
+let botonesSecuencia15 = [];
+let timersDia15 = [];
+
+function limpiarTimersDia15() {
+  timersDia15.forEach((id) => clearTimeout(id));
+  timersDia15 = [];
+}
+
+function programarTimer15(fn, ms) {
+  const id = setTimeout(fn, ms);
+  timersDia15.push(id);
+  return id;
+}
+
+function setBotonesHabilitados15(habilitado) {
+  botonesSecuencia15.forEach((btn) => {
+    btn.disabled = !habilitado;
+  });
+}
+
+function iluminarPad15(indice, duracionMs = 360) {
+  const btn = botonesSecuencia15[indice];
+  if (!btn) return;
+  btn.classList.add('iluminado');
+  programarTimer15(() => {
+    btn.classList.remove('iluminado');
+  }, duracionMs);
+}
+
+function actualizarProgreso15() {
+  if (!progresoJuegoDia15) return;
+  progresoJuegoDia15.textContent = `Paso ${indiceEntrada15} de ${secuenciaActual15.length}`;
+}
+
+function construirPads15() {
+  if (!tableroJuegoDia15) return;
+  tableroJuegoDia15.innerHTML = "";
+  botonesSecuencia15 = [];
+
+  PADS_SECUENCIA_15.forEach((pad, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pad-secuencia-dia-15';
+    btn.dataset.pad = String(idx);
+    btn.textContent = pad.simbolo;
+    btn.setAttribute('aria-label', pad.nombre);
+
+    btn.addEventListener('click', () => manejarToquePad15(idx));
+    tableroJuegoDia15.appendChild(btn);
+    botonesSecuencia15.push(btn);
+  });
+}
+
+function reproducirSecuenciaNivel15(sesion) {
+  aceptandoEntrada15 = false;
+  setBotonesHabilitados15(false);
+  indiceEntrada15 = 0;
+  actualizarProgreso15();
+  estadoJuegoDia15.textContent = "Observa bien la secuencia...";
+
+  const pasoIntervalo = Math.max(520, 660 - nivelActualDia15 * 60);
+  const duracionLuz = Math.max(300, 390 - nivelActualDia15 * 40);
+
+  secuenciaActual15.forEach((padIdx, paso) => {
+    programarTimer15(() => {
+      if (sesion !== sesionJuegoDia15 || !modalJuegoDia15?.classList.contains('abierta')) return;
+      iluminarPad15(padIdx, duracionLuz);
+    }, 350 + paso * pasoIntervalo);
+  });
+
+  const tiempoTotal = 350 + secuenciaActual15.length * pasoIntervalo + 120;
+  programarTimer15(() => {
+    if (sesion !== sesionJuegoDia15 || !modalJuegoDia15?.classList.contains('abierta')) return;
+    aceptandoEntrada15 = true;
+    setBotonesHabilitados15(true);
+    estadoJuegoDia15.textContent = "¡Tu turno! Repite la secuencia en orden.";
+  }, tiempoTotal);
+}
+
+function iniciarNivelSecuencia15(nivelIdx, sesion) {
+  limpiarTimersDia15();
+  nivelActualDia15 = nivelIdx;
+  const longitud = LONGITUDES_NIVEL_15[nivelIdx] || 3;
+
+  secuenciaActual15 = Array.from({ length: longitud }, () =>
+    Math.floor(Math.random() * PADS_SECUENCIA_15.length)
+  );
+  indiceEntrada15 = 0;
+
+  if (badgeJuegoDia15) {
+    badgeJuegoDia15.textContent = `✨ SECUENCIA · NIVEL ${nivelIdx + 1}/${LONGITUDES_NIVEL_15.length}`;
+  }
+
+  reproducirSecuenciaNivel15(sesion);
+}
+
+function manejarToquePad15(idx) {
+  const sesion = sesionJuegoDia15;
+  if (!aceptandoEntrada15 || !modalJuegoDia15?.classList.contains('abierta')) return;
+
+  iluminarPad15(idx, 220);
+
+  if (idx !== secuenciaActual15[indiceEntrada15]) {
+    aceptandoEntrada15 = false;
+    setBotonesHabilitados15(false);
+    estadoJuegoDia15.textContent = "¡Ese no era el paso! Repitamos este nivel.";
+    programarTimer15(() => {
+      if (sesion !== sesionJuegoDia15 || !modalJuegoDia15?.classList.contains('abierta')) return;
+      reproducirSecuenciaNivel15(sesion);
+    }, 850);
+    return;
+  }
+
+  indiceEntrada15++;
+  actualizarProgreso15();
+
+  if (indiceEntrada15 < secuenciaActual15.length) return;
+
+  aceptandoEntrada15 = false;
+  setBotonesHabilitados15(false);
+
+  if (nivelActualDia15 + 1 < LONGITUDES_NIVEL_15.length) {
+    estadoJuegoDia15.textContent = `¡Nivel ${nivelActualDia15 + 1} superado! Viene el siguiente...`;
+    programarTimer15(() => {
+      if (sesion !== sesionJuegoDia15 || !modalJuegoDia15?.classList.contains('abierta')) return;
+      iniciarNivelSecuencia15(nivelActualDia15 + 1, sesion);
+    }, 800);
+  } else {
+    estadoJuegoDia15.textContent = "¡Secuencia completada! Abriendo el Día 15...";
+    programarTimer15(() => {
+      if (sesion !== sesionJuegoDia15) return;
+      const objetivo = tarjetaDia15Pendiente;
+      cerrarJuegoDia15(false);
+      if (objetivo && !objetivo.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        objetivo.classList.add('volteada');
+        programarActualizacionIndicadores();
+      }
+    }, 800);
+  }
+}
+
+function abrirJuegoDia15(tarjeta) {
+  const sesion = ++sesionJuegoDia15;
+  tarjetaDia15Pendiente = tarjeta;
+  construirPads15();
+  alternarModal(modalJuegoDia15, true);
+  iniciarNivelSecuencia15(0, sesion);
+}
+
+function cerrarJuegoDia15(limpiar = true) {
+  sesionJuegoDia15++;
+  aceptandoEntrada15 = false;
+  limpiarTimersDia15();
+  alternarModal(modalJuegoDia15, false);
+  if (limpiar) tarjetaDia15Pendiente = null;
+}
+
+document.getElementById('cerrar-juego-dia-15')?.addEventListener('click', () => cerrarJuegoDia15(true));
+modalJuegoDia15?.addEventListener('click', (e) => {
+  if (e.target === modalJuegoDia15) cerrarJuegoDia15(true);
+});
+
+// Día 16: minijuego atrapa al objetivo estilo Vete a la Versh
+const modalJuegoDia16 = document.getElementById('modal-juego-dia-16');
+const badgeJuegoDia16 = document.getElementById('badge-juego-dia-16');
+const estadoJuegoDia16 = document.getElementById('estado-juego-dia-16');
+const escenaJuegoDia16 = document.getElementById('escena-juego-dia-16');
+
+const FRASES_VERSH_GOLPE = [
+  "¡Ay, mi cabeza, pendeja!",
+  "¡No mames, qué pedo contigo!",
+  "¡Ya párale, cabrona!",
+  "¡Pácatelas, pinche manca!",
+  "¡Cálmate, idiota!",
+  "¡Me duele, babosa!",
+  "¡Tómala por imbécil!"
+];
+
+const FRASES_VERSH_FALLO = [
+  "¡Estás bien pendeja, no le atinas!",
+  "¡Aquí no estoy, idiota!",
+  "¡Fallaste, pinche ciega!",
+  "¡Qué pedo, no le atinas, babosa!"
+];
+
+let tarjetaDia16Pendiente = null;
+let juegoDia16Activo = false;
+let sesionJuegoDia16 = 0;
+let atrapadasDia16 = 0;
+let animFrameDia16 = null;
+let ultimoTiempoDia16 = 0;
+let timerCambioDir16 = null;
+let timerCierreDia16 = null;
+
+let posX16 = 50;
+let posY16 = 50;
+let velX16 = 46;
+let velY16 = 38;
+
+function svgAvatarVersh16() {
+  return `
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="42" r="26" fill="#FDE68A" stroke="#18181B" stroke-width="4" />
+      <path d="M16 34 L22 14 L34 24 L42 12 L50 24 L62 15 L64 34 Z" fill="#18181B" />
+      <ellipse cx="31" cy="40" rx="6" ry="7" fill="#FFFFFF" stroke="#18181B" stroke-width="3" />
+      <ellipse cx="49" cy="40" rx="6" ry="7" fill="#FFFFFF" stroke="#18181B" stroke-width="3" />
+      <circle cx="32" cy="41" r="2.2" fill="#18181B" />
+      <circle cx="48" cy="41" r="2.2" fill="#18181B" />
+      <path d="M24 31 L37 35" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M56 31 L43 35" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M29 54 Q40 47 51 54 Q46 62 34 62 Z" fill="#EF4444" stroke="#18181B" stroke-width="3" />
+    </svg>
+  `;
+}
+
+function mostrarGloboVersh16(xPct, yPct, texto) {
+  if (!escenaJuegoDia16) return;
+  const globo = document.createElement('span');
+  globo.className = 'globo-texto-versh-16';
+  globo.style.left = `${xPct.toFixed(1)}%`;
+  globo.style.top = `${yPct.toFixed(1)}%`;
+  globo.textContent = texto;
+  escenaJuegoDia16.appendChild(globo);
+  setTimeout(() => globo.remove(), 1360);
+}
+
+function actualizarMarcadorDia16() {
+  if (badgeJuegoDia16) {
+    badgeJuegoDia16.textContent = `💀 MODO VERSH · ${atrapadasDia16}/${dia16Config.metaAtrapadas}`;
+  }
+}
+
+function impulsarVelocidadAleatoria16() {
+  const factor = 1 + atrapadasDia16 * 0.14;
+  const base = 44 * factor;
+  const angulo = Math.random() * Math.PI * 2;
+  velX16 = Math.cos(angulo) * base;
+  velY16 = Math.sin(angulo) * base;
+  if (Math.abs(velX16) < 18) velX16 = (velX16 < 0 ? -1 : 1) * 24 * factor;
+  if (Math.abs(velY16) < 18) velY16 = (velY16 < 0 ? -1 : 1) * 24 * factor;
+}
+
+function programarCambioDireccion16(sesion) {
+  clearTimeout(timerCambioDir16);
+  const espera = Math.max(420, 1050 - atrapadasDia16 * 75);
+  timerCambioDir16 = setTimeout(() => {
+    if (sesion !== sesionJuegoDia16 || !juegoDia16Activo) return;
+    impulsarVelocidadAleatoria16();
+    programarCambioDireccion16(sesion);
+  }, espera);
+}
+
+function limpiarJuegoDia16() {
+  clearTimeout(timerCambioDir16);
+  timerCambioDir16 = null;
+  clearTimeout(timerCierreDia16);
+  timerCierreDia16 = null;
+  if (animFrameDia16 !== null) {
+    cancelAnimationFrame(animFrameDia16);
+    animFrameDia16 = null;
+  }
+  ultimoTiempoDia16 = 0;
+  if (escenaJuegoDia16) escenaJuegoDia16.replaceChildren();
+}
+
+function iniciarJuegoDia16() {
+  const sesion = ++sesionJuegoDia16;
+  limpiarJuegoDia16();
+
+  atrapadasDia16 = 0;
+  juegoDia16Activo = true;
+  posX16 = 50;
+  posY16 = 50;
+  actualizarMarcadorDia16();
+  estadoJuegoDia16.textContent = `Atrápalo ${dia16Config.metaAtrapadas} veces. Cada golpe lo pone más rápido.`;
+
+  const objetivo = document.createElement('button');
+  objetivo.type = 'button';
+  objetivo.className = 'objetivo-versh-16';
+  objetivo.style.left = `${posX16}%`;
+  objetivo.style.top = `${posY16}%`;
+  objetivo.setAttribute('aria-label', 'Atrapar objetivo');
+
+  if (dia16Config.imagenObjetivo) {
+    const img = document.createElement('img');
+    img.src = dia16Config.imagenObjetivo;
+    img.alt = "Objetivo";
+    img.onerror = () => {
+      objetivo.innerHTML = svgAvatarVersh16();
+    };
+    objetivo.appendChild(img);
+  } else {
+    objetivo.innerHTML = svgAvatarVersh16();
+  }
+
+  objetivo.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    if (sesion !== sesionJuegoDia16 || !juegoDia16Activo) return;
+
+    atrapadasDia16++;
+    actualizarMarcadorDia16();
+
+    const fraseGolpe = FRASES_VERSH_GOLPE[(atrapadasDia16 - 1) % FRASES_VERSH_GOLPE.length];
+    mostrarGloboVersh16(posX16, posY16, fraseGolpe);
+
+    if (atrapadasDia16 >= dia16Config.metaAtrapadas) {
+      juegoDia16Activo = false;
+      clearTimeout(timerCambioDir16);
+      if (animFrameDia16 !== null) {
+        cancelAnimationFrame(animFrameDia16);
+        animFrameDia16 = null;
+      }
+      estadoJuegoDia16.textContent = "¡Lo atrapaste! Abriendo el Día 16...";
+      timerCierreDia16 = setTimeout(() => {
+        if (sesion !== sesionJuegoDia16) return;
+        const tarjetaObj = tarjetaDia16Pendiente;
+        cerrarJuegoDia16(false);
+        if (tarjetaObj && !tarjetaObj.classList.contains('volteada')) {
+          cerrarTodasLasTarjetas();
+          tarjetaObj.classList.add('volteada');
+          programarActualizacionIndicadores();
+        }
+      }, 750);
+      return;
+    }
+
+    posX16 = Math.random() * 68 + 16;
+    posY16 = Math.random() * 64 + 18;
+    objetivo.style.left = `${posX16.toFixed(1)}%`;
+    objetivo.style.top = `${posY16.toFixed(1)}%`;
+    impulsarVelocidadAleatoria16();
+    programarCambioDireccion16(sesion);
+    estadoJuegoDia16.textContent = `¡Bien! Te faltan ${dia16Config.metaAtrapadas - atrapadasDia16} golpes.`;
+  });
+
+  escenaJuegoDia16.onclick = (e) => {
+    if (!juegoDia16Activo || e.target === objetivo) return;
+    const rect = escenaJuegoDia16.getBoundingClientRect();
+    const clickXPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const clickYPct = ((e.clientY - rect.top) / rect.height) * 100;
+    const fraseFallo = FRASES_VERSH_FALLO[Math.floor(Math.random() * FRASES_VERSH_FALLO.length)];
+    mostrarGloboVersh16(clickXPct, clickYPct, fraseFallo);
+  };
+
+  escenaJuegoDia16.appendChild(objetivo);
+  impulsarVelocidadAleatoria16();
+  programarCambioDireccion16(sesion);
+
+  function moverObjetivo16(timestamp) {
+    if (!juegoDia16Activo || sesion !== sesionJuegoDia16) return;
+    if (!ultimoTiempoDia16) ultimoTiempoDia16 = timestamp;
+    const dt = Math.min((timestamp - ultimoTiempoDia16) / 1000, 0.05);
+    ultimoTiempoDia16 = timestamp;
+
+    posX16 += velX16 * dt;
+    posY16 += velY16 * dt;
+
+    if (posX16 <= 12) {
+      posX16 = 12;
+      velX16 = Math.abs(velX16);
+    } else if (posX16 >= 88) {
+      posX16 = 88;
+      velX16 = -Math.abs(velX16);
+    }
+
+    if (posY16 <= 14) {
+      posY16 = 14;
+      velY16 = Math.abs(velY16);
+    } else if (posY16 >= 86) {
+      posY16 = 86;
+      velY16 = -Math.abs(velY16);
+    }
+
+    objetivo.style.left = `${posX16.toFixed(2)}%`;
+    objetivo.style.top = `${posY16.toFixed(2)}%`;
+
+    animFrameDia16 = requestAnimationFrame(moverObjetivo16);
+  }
+
+  animFrameDia16 = requestAnimationFrame(moverObjetivo16);
+}
+
+function abrirJuegoDia16(tarjeta) {
+  tarjetaDia16Pendiente = tarjeta;
+  alternarModal(modalJuegoDia16, true);
+  iniciarJuegoDia16();
+}
+
+function cerrarJuegoDia16(limpiar = true) {
+  sesionJuegoDia16++;
+  juegoDia16Activo = false;
+  if (escenaJuegoDia16) escenaJuegoDia16.onclick = null;
+  limpiarJuegoDia16();
+  alternarModal(modalJuegoDia16, false);
+  if (limpiar) tarjetaDia16Pendiente = null;
+}
+
+document.getElementById('cerrar-juego-dia-16')?.addEventListener('click', () => cerrarJuegoDia16(true));
+modalJuegoDia16?.addEventListener('click', (e) => {
+  if (e.target === modalJuegoDia16) cerrarJuegoDia16(true);
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (modalJuegoDia16?.classList.contains('abierta')) cerrarJuegoDia16(true);
+  if (modalJuegoDia15?.classList.contains('abierta')) cerrarJuegoDia15(true);
   if (modalCadena1113?.classList.contains('abierta')) cerrarModalCadena();
   if (modalJuegoDia10?.classList.contains('abierta')) cerrarJuegoDia10(true);
   if (modalCarta?.classList.contains('abierta')) cerrarCartaDia8();
@@ -1233,6 +1665,8 @@ frases.slice(0, 24).forEach((frase, i) => {
   if (dia === 6) tarjeta.classList.add('tarjeta-dia-6');
   if (dia === 8) tarjeta.classList.add('tarjeta-dia-8');
   if (dia === 10) tarjeta.classList.add('tarjeta-dia-10');
+  if (dia === 15) tarjeta.classList.add('tarjeta-dia-15');
+  if (dia === 16) tarjeta.classList.add('tarjeta-dia-16');
   if (dia === 24) tarjeta.classList.add('tarjeta-dia-24');
   if (!disponible) tarjeta.classList.add('bloqueada');
 
@@ -1381,6 +1815,28 @@ frases.slice(0, 24).forEach((frase, i) => {
       }
       cerrarTodasLasTarjetas();
       abrirJuegoDia10(tarjeta);
+      return;
+    }
+
+    if (dia === 15) {
+      if (tarjeta.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        programarActualizacionIndicadores();
+        return;
+      }
+      cerrarTodasLasTarjetas();
+      abrirJuegoDia15(tarjeta);
+      return;
+    }
+
+    if (dia === 16) {
+      if (tarjeta.classList.contains('volteada')) {
+        cerrarTodasLasTarjetas();
+        programarActualizacionIndicadores();
+        return;
+      }
+      cerrarTodasLasTarjetas();
+      abrirJuegoDia16(tarjeta);
       return;
     }
 
