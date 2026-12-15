@@ -1,5 +1,5 @@
 const contenedor = document.querySelector('.contenedor');
-const DIAS_PREMIO = [2, 7, 13, 20, 26];
+const DIAS_PREMIO = [2, 7, 13, 17, 20];
 
 const GIFS_SNOOPY = [
   { src: "snoopy-1.gif", alt: "Snoopy navideño 1" },
@@ -62,21 +62,14 @@ const frases = [
   "⭐ Hoy es un gran día para sonreír y disfrutar lo que haces.",
   "🎃 Calabaza. eres la unica a la que puedo llamar mi mejor amiga, te quiero mucho.",
   "⭐ Que nunca se te olvide lo valiosa e importante que eres para mí.",
-  "💖 Qué suerte coincidir contigo y compartir tantas risas y buenos ratos.",
-  "🌈 Gracias por estar en las buenas, en las malas y en las locuras.",
+  "🛍️ Vale para ir de shopping.",
+  "💖 Cada momento que paso contigo suma recuerdos que guardo con muchísimo cariño.",
   "💎 Eres oro puro; nunca cambies esa esencia tan bonita que tienes.",
   "🎬 Vale para invitarte al cine.",
   "🎶 Cada recuerdo contigo se vuelve una de mis historias favoritas.",
   "🌙 Pase lo que pase, siempre vas a contar conmigo.",
-  "✨ Tienes una vibra increíble y una sonrisa que me hace feliz.",
-  "🎅 ¡Feliz Nochebuena! Te tengo un obsequio, no puedo esperar para dartelo.",
-  "🎄 ¡Feliz Navidad! Te mando el abrazo más fuerte del mundo.",
-  "🛍️ Vale para ir de shopping.",
-  "💫 Lo mejor de tu historia apenas está comenzando.",
-  "💖 Cada momento que paso contigo suma recuerdos que guardo con muchísimo cariño.",
   "🎁 El mejor regalo de este año fue los momentos que comparti contigo.",
-  "🥂 Brindemos por todo lo que superamos este año juntos.",
-  "🎆 ¡Feliz Año Nuevo! Por muchos años más siendo mejores amigos."
+  "🎅 ¡Feliz Nochebuena! Te tengo un obsequio, no puedo esperar para dartelo."
 ];
 
 function separarEmojiYTexto(frase) {
@@ -230,8 +223,29 @@ function detenerAudiosTarjetas() {
   document.getElementById('gif-santa-pantalla')?.remove();
 }
 
-function cerrarTodasLasTarjetas() {
+function esValeDesbloqueado(dia) {
+  if (!DIAS_PREMIO.includes(dia)) return false;
+  if (DIAS_CADENA_11_13.includes(dia)) {
+    return puedeAccederCadena(dia) && obtenerDiasCadenaResueltos().includes(dia);
+  }
+  return puedeAbrirTarjeta(dia);
+}
+
+function alternarTodosLosValesDesbloqueados(abrir) {
+  DIAS_PREMIO.forEach((diaVale) => {
+    if (!esValeDesbloqueado(diaVale)) return;
+    const tarjetaVale = tarjetasPorDia.get(diaVale);
+    if (tarjetaVale) {
+      tarjetaVale.classList.toggle('volteada', abrir);
+    }
+  });
+  actualizarIndicadoresVales();
+}
+
+function cerrarTodasLasTarjetas(excluirValesDesbloqueados = false) {
   contenedor.querySelectorAll('.tarjeta.volteada').forEach((t) => {
+    const diaTarjeta = Number(t.dataset.dia);
+    if (excluirValesDesbloqueados && esValeDesbloqueado(diaTarjeta)) return;
     t.classList.remove('volteada');
   });
   detenerAudiosTarjetas();
@@ -1202,8 +1216,8 @@ document.addEventListener('keydown', (e) => {
   if (modalJuegoDia6?.classList.contains('abierta')) cerrarJuegoDia6(true);
 });
 
-// Construcción del calendario
-frases.forEach((frase, i) => {
+// Construcción del calendario (24 días de Adviento)
+frases.slice(0, 24).forEach((frase, i) => {
   const dia = i + 1;
   const esPremio = DIAS_PREMIO.includes(dia);
   const disponible = DIAS_CADENA_11_13.includes(dia)
@@ -1301,6 +1315,13 @@ frases.forEach((frase, i) => {
       tarjeta.classList.remove('sacudir');
       void tarjeta.offsetWidth;
       tarjeta.classList.add('sacudir');
+      return;
+    }
+
+    if (esValeDesbloqueado(dia)) {
+      const yaEstabaAbierto = tarjeta.classList.contains('volteada');
+      cerrarTodasLasTarjetas(false);
+      alternarTodosLosValesDesbloqueados(!yaEstabaAbierto);
       return;
     }
 
