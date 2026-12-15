@@ -137,7 +137,7 @@ function controlarAudio(audio, reproducir, volumen = 1.0) {
 
 // Control de fechas: restringido día a día en diciembre de 2026; libre después de diciembre
 const hoy = new Date();
-const anioActual = hoy.getFullYear();
+const anioActual = 2027;
 const mesActual = hoy.getMonth(); // 0 = enero ... 11 = diciembre
 const diaActual = hoy.getDate();
 
