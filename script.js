@@ -50,6 +50,14 @@ const cartaDia8 = {
   ]
 };
 
+const cartaDia18 = {
+  parrafos: [
+    "¿Qué? ¿Sigues abriendo las tarjetas del calendario? Bueno, pues escucha. Tienes razón: hice mal, cometí errores y me equivoqué. Todos fallamos en algún momento y hacemos cosas mal, y aun así yo nunca quise irme ni tirar por la borda nuestra amistad.",
+    "Sabes que te quiero y no hay nadie que pueda ponerlo en duda; y si tú también me quieres al menos la mitad de lo que yo lo hago, sé que podemos resolver esto. Quiero arreglar las cosas, solo te pido que me des la oportunidad.",
+    "No dudo que en el futuro vuelva a equivocarme o a hacer algo mal, pero te pido que me lo digas en el momento y lo hablemos, para no llegar a estos extremos. Solo te pido que lo pienses; sabes que aquí estoy. Cuídate."
+  ]
+};
+
 const frases = [
   "🎄 Calabaza. gracias por existir y hacer mis días mucho más felices.",
   "🍔 Vale por un combo de burger king con juguete de Snoopy",
@@ -68,7 +76,7 @@ const frases = [
   "🎃 Calabaza. eres la unica a la que puedo llamar mi mejor amiga, te quiero mucho.",
   "⭐ Que nunca se te olvide lo valiosa e importante que eres para mí.",
   "🛍️ Vale para ir de shopping.",
-  "💖 Cada momento que paso contigo suma recuerdos que guardo con muchísimo cariño.",
+  "💌 Carta del Día 18",
   "💎 Eres oro puro; nunca cambies esa esencia tan bonita que tienes.",
   "🎬 Vale para invitarte al cine.",
   "🎶 Cada recuerdo contigo se vuelve una de mis historias favoritas.",
@@ -1636,8 +1644,32 @@ modalJuegoDia16?.addEventListener('click', (e) => {
   if (e.target === modalJuegoDia16) cerrarJuegoDia16(true);
 });
 
+// Día 18: carta de disculpas
+const modalCarta18 = document.getElementById('modal-carta-18');
+
+function abrirCartaDia18() {
+  const cuerpoEl = document.getElementById('cuerpo-carta-18');
+  if (cuerpoEl) cuerpoEl.innerHTML = cartaDia18.parrafos.map((p) => `<p>${p}</p>`).join("");
+  alternarModal(modalCarta18, true);
+}
+
+function cerrarCartaDia18() {
+  alternarModal(modalCarta18, false);
+  const tarjeta18 = tarjetasPorDia.get(18);
+  if (tarjeta18) {
+    tarjeta18.classList.remove('volteada');
+  }
+  programarActualizacionIndicadores();
+}
+
+document.getElementById('cerrar-carta-18')?.addEventListener('click', cerrarCartaDia18);
+modalCarta18?.addEventListener('click', (e) => {
+  if (e.target === modalCarta18) cerrarCartaDia18();
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (modalCarta18?.classList.contains('abierta')) cerrarCartaDia18();
   if (modalJuegoDia16?.classList.contains('abierta')) cerrarJuegoDia16(true);
   if (modalJuegoDia15?.classList.contains('abierta')) cerrarJuegoDia15(true);
   if (modalCadena1113?.classList.contains('abierta')) cerrarModalCadena();
@@ -1667,6 +1699,7 @@ frases.slice(0, 24).forEach((frase, i) => {
   if (dia === 10) tarjeta.classList.add('tarjeta-dia-10');
   if (dia === 15) tarjeta.classList.add('tarjeta-dia-15');
   if (dia === 16) tarjeta.classList.add('tarjeta-dia-16');
+  if (dia === 18) tarjeta.classList.add('tarjeta-dia-18');
   if (dia === 24) tarjeta.classList.add('tarjeta-dia-24');
   if (!disponible) tarjeta.classList.add('bloqueada');
 
@@ -1837,6 +1870,17 @@ frases.slice(0, 24).forEach((frase, i) => {
       }
       cerrarTodasLasTarjetas();
       abrirJuegoDia16(tarjeta);
+      return;
+    }
+
+    if (dia === 18) {
+      const yaEstabaAbierta = tarjeta.classList.contains('volteada');
+      cerrarTodasLasTarjetas();
+      if (!yaEstabaAbierta) {
+        tarjeta.classList.add('volteada');
+        abrirCartaDia18();
+      }
+      programarActualizacionIndicadores();
       return;
     }
 

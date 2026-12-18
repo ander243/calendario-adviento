@@ -1016,6 +1016,60 @@ h1 {
   100% { opacity: 0; transform: translate(-50%, -178%) scale(0.95); }
 }
 
+/* Día 18 · Carta de disculpas */
+.tarjeta.tarjeta-dia-18.volteada .tarjeta-reverso {
+  background: linear-gradient(155deg, #FFFDF7 0%, #FDE8E8 60%, #FBD5D5 100%);
+  color: #6B1D1D;
+  border: 2px solid #C92A2A;
+}
+
+.hoja-carta-dia-18 {
+  background: linear-gradient(165deg, #FFFDF8 0%, #FBF3E8 100%);
+  color: #3D2424;
+  border: 2px solid rgba(155, 44, 44, 0.28);
+  text-align: center;
+}
+
+.cerrar-dia-18 {
+  background-color: #9B2C2C;
+  color: #FFFDF8;
+}
+
+.cerrar-dia-18:hover {
+  background-color: #742A2A;
+}
+
+.badge-dia-18 {
+  display: inline-block;
+  background: linear-gradient(135deg, #C92A2A 0%, #8B1515 100%);
+  color: #FFF8E7;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 0.25rem 0.78rem;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.hoja-carta-dia-18 .cuerpo-carta {
+  margin-top: 1.15rem;
+}
+
+.hoja-carta-dia-18 .cuerpo-carta p {
+  font-size: 0.96rem;
+  line-height: 1.68;
+  margin-bottom: 1rem;
+  font-weight: bold;
+  color: #3D2424;
+  text-align: left;
+}
+
+.hoja-carta-dia-18 .cuerpo-carta p:last-child {
+  margin-bottom: 0;
+  text-align: center;
+  font-style: italic;
+  color: #7A2222;
+}
+
 /* Días 8 y 24 */
 .tarjeta.tarjeta-dia-8, .tarjeta.tarjeta-dia-24 {
   grid-column: span 2;
